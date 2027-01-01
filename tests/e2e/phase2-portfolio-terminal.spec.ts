@@ -23,7 +23,7 @@ test.describe('Phase 2 — Portfolio, Terminal, VFS & Interactive Architecture',
         expectedText: 'Object-Oriented Programming with C++'
       },
       { path: '/resume/', expectedText: 'Harran University' },
-      { path: '/contact/', expectedText: 'Formspree endpoint is not configured yet.' },
+      { path: '/contact/', expectedText: 'aliademkarakass@gmail.com' },
       { path: '/github/', expectedText: 'Public GitHub Activity' }
     ];
 
@@ -143,15 +143,105 @@ test.describe('Phase 2 — Portfolio, Terminal, VFS & Interactive Architecture',
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
-  test('displays honest unconfigured state on contact form with direct email fallback without simulating delivery', async ({
+  test('validates contact form states (validation, honeypot, loading, success, rate-limit, network error) with strictly mocked Formspree requests', async ({
     page
   }) => {
-    await page.goto('/contact/');
-    await expect(page.getByTestId('contact-unconfigured-notice')).toBeVisible();
+    let mode: 'success' | 'rate_limit' | 'network_error' = 'success';
+    let interceptedCount = 0;
+    let lastPayload: Record<string, unknown> | null = null;
+    const deferred: { release: (() => void) | null } = { release: null };
+
+    await page.route('https://formspree.io/f/myejvrga', async (route) => {
+      interceptedCount += 1;
+      lastPayload = JSON.parse(route.request().postData() ?? '{}') as Record<string, unknown>;
+
+      if (mode === 'rate_limit') {
+        await route.fulfill({
+          status: 429,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'Too many requests' })
+        });
+        return;
+      }
+
+      if (mode === 'network_error') {
+        await route.abort('failed');
+        return;
+      }
+
+      await new Promise<void>((resolve) => {
+        deferred.release = resolve;
+      });
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true })
+      });
+    });
+
+    await page.goto('/contact/', { waitUntil: 'networkidle' });
+    await expect(page.getByTestId('contact-unconfigured-notice')).toHaveCount(0);
+    await expect(page.getByTestId('contact-submit')).toBeEnabled();
     await expect(page.getByTestId('contact-direct-email-btn')).toHaveAttribute(
       'href',
       'mailto:aliademkarakass@gmail.com'
     );
+
+    // 1. Validation error (empty fields -> blocked locally, zero network calls)
+    await page.getByTestId('contact-submit').click();
+    await expect(page.getByTestId('contact-status')).toContainText(
+      'Please check the required fields'
+    );
+    expect(interceptedCount).toBe(0);
+
+    // 2. Honeypot filled -> blocked locally as spam, zero network calls
+    await page.fill('#contact-fullname', 'Ada Lovelace');
+    await page.fill('#contact-email', 'ada@example.org');
+    await page.fill('#contact-subject', 'Research inquiry');
+    await page.fill('#contact-message', 'Testing honeypot spam protection on the form.');
+    await page.locator('#contact-gotcha').fill('spam-bot', { force: true });
+    await page.getByTestId('contact-submit').click();
+    await expect(page.getByTestId('contact-status')).toContainText(
+      'Please check the required fields'
+    );
+    expect(interceptedCount).toBe(0);
+    await page.locator('#contact-gotcha').fill('', { force: true });
+
+    // 3. Loading + Success state (mocked 200 OK)
+    mode = 'success';
+    await page.getByTestId('contact-submit').click();
     await expect(page.getByTestId('contact-submit')).toBeDisabled();
+    await expect(page.getByTestId('contact-submit')).toContainText('Sending...');
+    await expect.poll(() => deferred.release).not.toBeNull();
+    deferred.release?.();
+    await expect(page.getByTestId('contact-status')).toContainText(
+      'Message delivered successfully.'
+    );
+    await expect(page.getByTestId('contact-submit')).toBeEnabled();
+    expect(interceptedCount).toBe(1);
+    expect(lastPayload).toMatchObject({
+      name: 'Ada Lovelace',
+      email: 'ada@example.org',
+      subject: 'Research inquiry'
+    });
+    await expect(page.locator('#contact-fullname')).toHaveValue('');
+
+    // 4. Rate-limit state (mocked HTTP 429)
+    mode = 'rate_limit';
+    await page.fill('#contact-fullname', 'Grace Hopper');
+    await page.fill('#contact-email', 'grace@example.org');
+    await page.fill('#contact-subject', 'Rate limit check');
+    await page.fill('#contact-message', 'Verifying 429 rate-limit feedback message.');
+    await page.getByTestId('contact-submit').click();
+    await expect(page.getByTestId('contact-status')).toContainText('Too many requests right now');
+    expect(interceptedCount).toBe(2);
+
+    // 5. Network error state (aborted request)
+    mode = 'network_error';
+    await page.getByTestId('contact-submit').click();
+    await expect(page.getByTestId('contact-status')).toContainText(
+      'Submission failed due to a network or service error'
+    );
+    expect(interceptedCount).toBe(3);
   });
 });

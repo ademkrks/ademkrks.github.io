@@ -63,6 +63,12 @@
         })
       });
 
+      if (response.status === 429) {
+        statusKind = 'error';
+        statusText = dict.sections.contact.rateLimitError;
+        return;
+      }
+
       if (!response.ok) {
         statusKind = 'error';
         statusText = dict.sections.contact.networkError;
@@ -168,17 +174,6 @@
       {#if !contact.formspreeEndpoint}
         <div class="notice-box" data-testid="contact-unconfigured-notice">
           <p class="notice-warn">{dict.sections.contact.endpointPending}</p>
-          {#if contact.email}
-            <p class="notice-alt">
-              <a
-                href={`mailto:${contact.email}`}
-                class="alt-email-link"
-                data-testid="contact-direct-email-btn"
-              >
-                [ {dict.sections.contact.directEmailFallback}: {contact.email} ]
-              </a>
-            </p>
-          {/if}
         </div>
       {/if}
 
@@ -279,6 +274,15 @@
               ? dict.sections.contact.submittingLabel
               : dict.sections.contact.submitLabel} ]
           </button>
+          {#if contact.email}
+            <a
+              href={`mailto:${contact.email}`}
+              class="alt-email-link"
+              data-testid="contact-direct-email-btn"
+            >
+              [ {dict.sections.contact.directEmailFallback}: {contact.email} ]
+            </a>
+          {/if}
         </div>
       </form>
     </section>
@@ -395,10 +399,6 @@
     line-height: 1.55;
   }
 
-  .notice-alt {
-    margin: 0.55rem 0 0;
-  }
-
   .alt-email-link {
     display: inline-flex;
     align-items: center;
@@ -470,6 +470,13 @@
 
   .status-msg--ok {
     color: var(--status-ok);
+  }
+
+  .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
   }
 
   .submit-btn {

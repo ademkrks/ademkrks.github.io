@@ -289,6 +289,7 @@ export interface Dictionary {
       submittingLabel: string;
       validationError: string;
       unconfiguredError: string;
+      rateLimitError: string;
       networkError: string;
       successMessage: string;
       notPublished: string;
@@ -653,7 +654,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         endpointPending:
           'Formspree endpoint is not configured yet. Submissions are disabled until a verified endpoint ID is connected (no simulated delivery). Please use direct email above.',
         privacyNotice:
-          'Privacy notice: When enabled, submitted form fields are processed via Formspree (a third-party form service) to deliver email notifications.',
+          'Privacy notice: Submitted form fields are processed via Formspree (a third-party form service) to deliver email notifications.',
         fullName: 'Full Name',
         email: 'Email',
         companyOptional: 'Company / Organization (Optional)',
@@ -663,6 +664,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         submittingLabel: 'Sending...',
         validationError: 'Please check the required fields and fix any validation errors.',
         unconfiguredError: 'Cannot submit: Formspree endpoint is not yet configured.',
+        rateLimitError:
+          'Too many requests right now. Please wait a moment and try again, or use direct email.',
         networkError:
           'Submission failed due to a network or service error. Please try again later.',
         successMessage: 'Message delivered successfully.',
@@ -1028,7 +1031,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         endpointPending:
           'Formspree endpoint henüz yapılandırılmadı. Doğrulanmış endpoint ID bağlanana kadar gönderim devre dışıdır (sahte gönderim simülasyonu yapılmaz). Lütfen yukarıdaki doğrudan e-posta bağlantısını kullanın.',
         privacyNotice:
-          'Gizlilik bildirimi: Etkinleştirildiğinde form verileri e-posta bildirimi amacıyla üçüncü taraf Formspree servisi üzerinden işlenir.',
+          'Gizlilik bildirimi: Gönderilen form verileri e-posta bildirimi amacıyla üçüncü taraf Formspree servisi üzerinden işlenir.',
         fullName: 'Ad Soyad',
         email: 'E-posta',
         companyOptional: 'Şirket / Kurum (Opsiyonel)',
@@ -1038,6 +1041,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         submittingLabel: 'Gönderiliyor...',
         validationError: 'Lütfen zorunlu alanları kontrol edin ve doğrulama hatalarını düzeltin.',
         unconfiguredError: 'Gönderilemiyor: Formspree endpoint henüz yapılandırılmadı.',
+        rateLimitError:
+          'Şu anda çok fazla istek gönderildi. Lütfen kısa bir süre bekleyip tekrar deneyin veya doğrudan e-posta kullanın.',
         networkError:
           'Ağ veya servis hatası nedeniyle gönderilemedi. Lütfen daha sonra tekrar deneyin.',
         successMessage: 'Mesajınız başarıyla iletildi.',

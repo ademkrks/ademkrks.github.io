@@ -123,7 +123,7 @@ export type PortfolioSections = z.infer<typeof PortfolioSectionsSchema>;
  * - resume.pdfUrls.en   -> '/cv/ali-adem-karakas-cv-en.pdf'
  * - resume.pdfUrls.tr   -> '/cv/ali-adem-karakas-cv-tr.pdf'
  * - resume.lastUpdated  -> 'YYYY-MM-DD'
- * - contact.formspreeEndpoint -> 'https://formspree.io/f/<verified-id>' (unconfigured until provided)
+ * - contact.formspreeEndpoint -> 'https://formspree.io/f/myejvrga' (owner-approved Formspree endpoint)
  * - contact.email       -> owner-approved public contact email
  * - contact.linkedinUrl -> owner-approved public LinkedIn profile URL
  * - certifications      -> owner-approved CertificationEntry[] (dates/URLs omitted if not supplied)
@@ -133,7 +133,7 @@ const PENDING_OWNER_CONFIG = {
   resumePdfEn: '/cv/ali-adem-karakas-cv-en.pdf' as string | null,
   resumePdfTr: '/cv/ali-adem-karakas-cv-tr.pdf' as string | null,
   resumeLastUpdated: '2027-01-01' as string | null,
-  formspreeEndpoint: null as string | null,
+  formspreeEndpoint: 'https://formspree.io/f/myejvrga' as string | null,
   publicEmail: 'aliademkarakass@gmail.com' as string | null,
   linkedinUrl: 'https://www.linkedin.com/in/ali-adem-karakas' as string | null,
   portfolioUrl: 'https://ademkrks.dev',

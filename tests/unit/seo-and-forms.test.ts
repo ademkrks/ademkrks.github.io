@@ -79,14 +79,14 @@ describe('Phase 4 SEO metadata, JSON-LD, sitemap & contact validation', () => {
     expect(PORTFOLIO_SECTIONS.resume.pdfUrls.tr).toBe('/cv/ali-adem-karakas-cv-tr.pdf');
     expect(PORTFOLIO_SECTIONS.resume.lastUpdated).toBe('2027-01-01');
 
-    // Approved public contact links; Formspree remains honestly unconfigured
+    // Approved public contact links & activated Formspree endpoint
     expect(PORTFOLIO_SECTIONS.contact.email).toBe('aliademkarakass@gmail.com');
     expect(PORTFOLIO_SECTIONS.contact.linkedinUrl).toBe(
       'https://www.linkedin.com/in/ali-adem-karakas'
     );
     expect(PORTFOLIO_SECTIONS.contact.githubUrl).toBe('https://github.com/ademkrks');
     expect(PORTFOLIO_SECTIONS.contact.portfolioUrl).toBe('https://ademkrks.dev');
-    expect(PORTFOLIO_SECTIONS.contact.formspreeEndpoint).toBeNull();
+    expect(PORTFOLIO_SECTIONS.contact.formspreeEndpoint).toBe('https://formspree.io/f/myejvrga');
 
     // Engineering notes remain empty until real articles are supplied
     expect(PORTFOLIO_SECTIONS.notes).toHaveLength(0);

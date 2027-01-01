@@ -247,7 +247,7 @@ test.describe('Phase 5 — Complete Content Integration, 13 Projects, OSS, Skill
     );
     await expect(page.getByTestId('cert-btk-dart-programming')).toContainText('Dart Programlama');
 
-    // 3. Contact page channels + honest unconfigured Formspree notice + direct email alternative
+    // 3. Contact page channels + active Formspree form + direct email alternative
     await page.goto('/contact/', { waitUntil: 'networkidle' });
     await expect(page.getByTestId('contact-email-link')).toHaveAttribute(
       'href',
@@ -269,7 +269,8 @@ test.describe('Phase 5 — Complete Content Integration, 13 Projects, OSS, Skill
       'href',
       'mailto:aliademkarakass@gmail.com'
     );
-    await expect(page.getByTestId('contact-submit')).toBeDisabled();
+    await expect(page.getByTestId('contact-unconfigured-notice')).toHaveCount(0);
+    await expect(page.getByTestId('contact-submit')).toBeEnabled();
 
     // 4. Terminal commands return consistent contact, CV, and certification details
     const input = page.getByTestId('terminal-input');

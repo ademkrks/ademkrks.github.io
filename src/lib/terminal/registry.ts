@@ -743,7 +743,15 @@ export const COMMAND_REGISTRY: readonly CommandDefinition[] = [
           text: `  LinkedIn  : ${sections.contact.linkedinUrl}`
         });
       }
-      if (!sections.contact.formspreeEndpoint) {
+      if (sections.contact.formspreeEndpoint) {
+        lines.push({
+          kind: 'output',
+          text:
+            ctx.locale === 'tr'
+              ? '  Formspree : etkin (iletişim formu aktif)'
+              : '  Formspree : enabled (contact form active)'
+        });
+      } else {
         lines.push({
           kind: 'output',
           text:
