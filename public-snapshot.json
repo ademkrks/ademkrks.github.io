@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "username": "ademkrks",
   "syncStatus": "ok",
-  "contentHash": "2ecac6ee102313d4b809d149",
-  "lastSuccessfulSyncAt": "2027-01-01T13:03:00.914Z",
-  "lastContentChangeAt": "2027-01-01T13:03:00.914Z",
+  "contentHash": "18792816bca82fdf60796478",
+  "lastSuccessfulSyncAt": "2027-01-01T14:02:06.627Z",
+  "lastContentChangeAt": "2027-01-01T14:02:06.627Z",
   "lastPublishedAt": "2027-01-01T13:04:26.571Z",
   "profile": {
     "login": "ademkrks",
@@ -17,7 +17,7 @@
   "coverage": {
     "ownedReposScanned": 10,
     "externalReposScanned": 9,
-    "branchesScanned": 11,
+    "branchesScanned": 12,
     "truncatedBySearchLimit": false,
     "truncatedByRateLimit": false,
     "failedEndpoints": [],
@@ -51,9 +51,10 @@
       },
       "stargazersCount": 0,
       "forksCount": 0,
-      "pushedAt": "2027-01-01T13:02:43Z",
+      "pushedAt": "2027-01-01T13:04:28Z",
       "updatedAt": "2027-01-01T13:02:47Z",
       "trackedBranches": [
+        "data/github-snapshot",
         "main"
       ]
     },
@@ -71,7 +72,7 @@
       "defaultBranch": "main",
       "primaryLanguage": "Python",
       "languages": {
-        "Python": 8734
+        "Python": 13441
       },
       "stargazersCount": 0,
       "forksCount": 0,
@@ -305,10 +306,10 @@
       "defaultBranch": "master",
       "primaryLanguage": "TypeScript",
       "languages": {},
-      "stargazersCount": 613,
-      "forksCount": 931,
-      "pushedAt": "2027-01-01T12:43:36Z",
-      "updatedAt": "2027-01-01T12:57:15Z",
+      "stargazersCount": 615,
+      "forksCount": 933,
+      "pushedAt": "2027-01-01T13:47:00Z",
+      "updatedAt": "2027-01-01T13:40:03Z",
       "trackedBranches": [
         "master"
       ]
@@ -371,10 +372,10 @@
       "defaultBranch": "main",
       "primaryLanguage": "Python",
       "languages": {},
-      "stargazersCount": 51812,
+      "stargazersCount": 51816,
       "forksCount": 8191,
       "pushedAt": "2026-12-09T12:44:03Z",
-      "updatedAt": "2027-01-01T12:59:25Z",
+      "updatedAt": "2027-01-01T13:39:28Z",
       "trackedBranches": [
         "main"
       ]
@@ -459,10 +460,10 @@
       "defaultBranch": "master",
       "primaryLanguage": "Python",
       "languages": {},
-      "stargazersCount": 50838,
+      "stargazersCount": 50841,
       "forksCount": 8343,
       "pushedAt": "2026-04-13T12:38:49Z",
-      "updatedAt": "2027-01-01T12:02:15Z",
+      "updatedAt": "2027-01-01T13:50:21Z",
       "trackedBranches": [
         "master"
       ]
@@ -6344,12 +6345,12 @@
       {
         "name": "TypeScript",
         "bytes": 1278378,
-        "percentage": 47.8
+        "percentage": 47.7
       },
       {
         "name": "JavaScript",
         "bytes": 465081,
-        "percentage": 17.4
+        "percentage": 17.3
       },
       {
         "name": "Dart",
@@ -6384,22 +6385,30 @@
     ]
   },
   "privateActivity": {
-    "status": "unconfigured",
-    "lastSuccessfulSyncAt": null,
+    "status": "partial",
+    "lastSuccessfulSyncAt": "2027-01-01T14:02:06.627Z",
     "projects": [
       {
         "projectSlug": "fip",
         "displayName": "Financial Intelligence Platform (FIP)",
         "visibility": "private",
-        "commitCount": 0,
+        "commitCount": 41,
         "approvedHeadlinesCount": 0,
-        "withheldHeadlinesCount": 0,
-        "latestCommitAt": null,
-        "oldestCommitAt": null,
-        "backfillComplete": false,
-        "branchesListComplete": false,
-        "branchCoverage": [],
-        "syncStatus": "unconfigured"
+        "withheldHeadlinesCount": 41,
+        "latestCommitAt": "2027-01-01T13:54:00Z",
+        "oldestCommitAt": "2026-11-23T20:10:19Z",
+        "backfillComplete": true,
+        "branchesListComplete": true,
+        "branchCoverage": [
+          {
+            "branchId": "br_df01aebb3faf40bc",
+            "backfillComplete": true,
+            "oldestCommitAt": "2026-11-23T20:10:19Z",
+            "latestCommitAt": "2027-01-01T13:54:00Z",
+            "lastIncrementalTruncated": false
+          }
+        ],
+        "syncStatus": "ok"
       },
       {
         "projectSlug": "ciphergroup",
@@ -6412,55 +6421,2508 @@
         "oldestCommitAt": null,
         "backfillComplete": false,
         "branchesListComplete": false,
-        "branchCoverage": [],
-        "syncStatus": "unconfigured"
+        "branchCoverage": [
+          {
+            "branchId": "br_1e1a9ce323772080",
+            "backfillComplete": true,
+            "oldestCommitAt": null,
+            "latestCommitAt": null,
+            "lastIncrementalTruncated": false
+          },
+          {
+            "branchId": "br_38f9ac3e008df3f0",
+            "backfillComplete": true,
+            "oldestCommitAt": null,
+            "latestCommitAt": null,
+            "lastIncrementalTruncated": false
+          },
+          {
+            "branchId": "br_52b5a5b7fab4935b",
+            "backfillComplete": true,
+            "oldestCommitAt": null,
+            "latestCommitAt": null,
+            "lastIncrementalTruncated": false
+          },
+          {
+            "branchId": "br_707c2e2b59474902",
+            "backfillComplete": true,
+            "oldestCommitAt": null,
+            "latestCommitAt": null,
+            "lastIncrementalTruncated": false
+          },
+          {
+            "branchId": "br_901c25b9292311d7",
+            "backfillComplete": true,
+            "oldestCommitAt": null,
+            "latestCommitAt": null,
+            "lastIncrementalTruncated": false
+          },
+          {
+            "branchId": "br_91869e6e12e419a9",
+            "backfillComplete": true,
+            "oldestCommitAt": null,
+            "latestCommitAt": null,
+            "lastIncrementalTruncated": false
+          },
+          {
+            "branchId": "br_f07704841354a09e",
+            "backfillComplete": true,
+            "oldestCommitAt": null,
+            "latestCommitAt": null,
+            "lastIncrementalTruncated": false
+          },
+          {
+            "branchId": "br_f920e8818c2c1197",
+            "backfillComplete": true,
+            "oldestCommitAt": null,
+            "latestCommitAt": null,
+            "lastIncrementalTruncated": false
+          }
+        ],
+        "syncStatus": "partial"
       },
       {
         "projectSlug": "milevora",
         "displayName": "Milevora",
         "visibility": "private",
-        "commitCount": 0,
+        "commitCount": 15,
         "approvedHeadlinesCount": 0,
-        "withheldHeadlinesCount": 0,
-        "latestCommitAt": null,
-        "oldestCommitAt": null,
-        "backfillComplete": false,
-        "branchesListComplete": false,
-        "branchCoverage": [],
-        "syncStatus": "unconfigured"
+        "withheldHeadlinesCount": 15,
+        "latestCommitAt": "2026-11-03T01:23:19Z",
+        "oldestCommitAt": "2026-08-27T20:45:30Z",
+        "backfillComplete": true,
+        "branchesListComplete": true,
+        "branchCoverage": [
+          {
+            "branchId": "br_2e32e81dfcd723b8",
+            "backfillComplete": true,
+            "oldestCommitAt": "2026-08-27T20:45:30Z",
+            "latestCommitAt": "2026-11-03T01:23:19Z",
+            "lastIncrementalTruncated": false
+          }
+        ],
+        "syncStatus": "ok"
       }
     ],
-    "commits": [],
+    "commits": [
+      {
+        "id": "priv_dfeaab60f59b88ac",
+        "commitFingerprint": "fp_8fa94edf9f2fae4a674e7805",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "02855ee",
+        "authoredAt": "2027-01-01T13:54:00Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_85c3a13e5304f281",
+        "commitFingerprint": "fp_bae18238e16bfd4897e97aeb",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "0b91b4b",
+        "authoredAt": "2027-01-01T12:47:16Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_49fc4a1cb1f77018",
+        "commitFingerprint": "fp_06a30b47d59f61ac66878eb2",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "1feb8b9",
+        "authoredAt": "2026-12-31T00:38:29Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_2a14973aeef58ce9",
+        "commitFingerprint": "fp_d67d616b5c908b38f65a6a86",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "6475fbc",
+        "authoredAt": "2026-12-29T16:49:10Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_1384479987d42eaa",
+        "commitFingerprint": "fp_33b55412abf66a5c88ddf7f2",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "b6717db",
+        "authoredAt": "2026-12-25T23:46:33Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_3079bdc1aacf0a82",
+        "commitFingerprint": "fp_2ae052f69ee2284d19cd226e",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "2b894c8",
+        "authoredAt": "2026-12-24T17:11:13Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_3aa3c3a9132a07b5",
+        "commitFingerprint": "fp_0b5a7cd585190514eb89e174",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "f8a1edd",
+        "authoredAt": "2026-12-24T17:11:12Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_5cb437176c47d8da",
+        "commitFingerprint": "fp_9ebc87b805daeb0750381a8e",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "68a4b94",
+        "authoredAt": "2026-12-16T18:49:50Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_145194b7f4a57325",
+        "commitFingerprint": "fp_9d9884d5feccac9fa437c043",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "3645690",
+        "authoredAt": "2026-12-16T17:05:32Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_3e1fd85d615249e9",
+        "commitFingerprint": "fp_9c775a7cbd675683b1e2392e",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "586713f",
+        "authoredAt": "2026-12-16T16:41:23Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_a63af62477bf5a44",
+        "commitFingerprint": "fp_93eda74c5793d84ca6e27aaf",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "4394c6b",
+        "authoredAt": "2026-12-14T18:10:02Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_7c56f51929bf16de",
+        "commitFingerprint": "fp_95cf350b60658bcac558b152",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "eb2f3a4",
+        "authoredAt": "2026-12-13T22:13:13Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_d46ce3e9c521a131",
+        "commitFingerprint": "fp_d5d172c3481b173cbf1defe1",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "112e100",
+        "authoredAt": "2026-12-13T21:03:14Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_f4938668471afd4d",
+        "commitFingerprint": "fp_7b71290b89824aa51231616a",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "cf759bd",
+        "authoredAt": "2026-12-11T17:58:03Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_28ee202255502254",
+        "commitFingerprint": "fp_01b8bd96c5a9d06911d6d04b",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "5f68c7b",
+        "authoredAt": "2026-12-11T15:46:14Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_92edd177738820d0",
+        "commitFingerprint": "fp_2af18b59f6436e3d8ccc962d",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "8696223",
+        "authoredAt": "2026-12-10T22:46:41Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_8112067b3fe77145",
+        "commitFingerprint": "fp_86fae9afc887924d167b4537",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "cea88fd",
+        "authoredAt": "2026-12-10T22:21:13Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_13b24d9243adc84e",
+        "commitFingerprint": "fp_c34c314a68a25b9f8dcc4188",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "a0abf93",
+        "authoredAt": "2026-12-10T21:42:06Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_211a6fd4cc1a76a0",
+        "commitFingerprint": "fp_3df660717f93cd6d577db3a8",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "f6e9e76",
+        "authoredAt": "2026-12-10T20:55:21Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_bd632ac09783ffa6",
+        "commitFingerprint": "fp_40c85e1d3d18925f0c2f09c5",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "267f0df",
+        "authoredAt": "2026-12-09T21:05:43Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_61056d8ccbd01d5c",
+        "commitFingerprint": "fp_f58876e5bd3086abfc8963d9",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "76cdd71",
+        "authoredAt": "2026-12-09T20:27:57Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_75c42b989455f083",
+        "commitFingerprint": "fp_49646ba4537def53bb425ccc",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "95c35cf",
+        "authoredAt": "2026-12-09T19:12:09Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_9c138f69e9e78be7",
+        "commitFingerprint": "fp_e43d28592dde70c5e53d5a21",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "e7346a8",
+        "authoredAt": "2026-12-08T14:13:03Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_bd6f01ea9a16cd9e",
+        "commitFingerprint": "fp_451ce8dad208b889b9bd6af1",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "3ebd9d4",
+        "authoredAt": "2026-12-04T17:49:09Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_b615d1dcfecc0945",
+        "commitFingerprint": "fp_2462a64b3bde1dd4d226b5e0",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "f4a5545",
+        "authoredAt": "2026-12-04T17:00:34Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_68d09f013c86cc9f",
+        "commitFingerprint": "fp_93203c8717de5cbb1662a6e0",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "34f7639",
+        "authoredAt": "2026-12-04T16:20:18Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_f5eaaec5d050af1c",
+        "commitFingerprint": "fp_089defd8d4cf07e572cf05c1",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "95baa21",
+        "authoredAt": "2026-12-02T15:55:53Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_17fe9ccf7b8d9e3a",
+        "commitFingerprint": "fp_46c3c280efeeeb72f3c78e94",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "7bbfd17",
+        "authoredAt": "2026-12-02T15:02:34Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_cf523bfe93e993d4",
+        "commitFingerprint": "fp_80de50658a85fcd1604d4549",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "8e597e4",
+        "authoredAt": "2026-12-02T13:04:27Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_f227c3ad5a30ec01",
+        "commitFingerprint": "fp_469cf3072b7c724f6cc788c9",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "e0c6a11",
+        "authoredAt": "2026-12-02T11:32:20Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_ee7795f1f5277ad0",
+        "commitFingerprint": "fp_8a617a53ab6432654ab9c2d4",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "03a4137",
+        "authoredAt": "2026-11-30T15:40:20Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_5efda30d682b3fde",
+        "commitFingerprint": "fp_d218b208e2ebf14fc2931981",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "7f9b121",
+        "authoredAt": "2026-11-29T00:38:33Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_ba5c49692e9db9c4",
+        "commitFingerprint": "fp_02b055e87c0751f8ecba282d",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "d10a3fd",
+        "authoredAt": "2026-11-29T00:02:44Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_7b10a01a006f2e8e",
+        "commitFingerprint": "fp_5c59f53eb2f4ae6eeb66a94f",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "aa375e4",
+        "authoredAt": "2026-11-26T22:18:01Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_64ac5e7f8265307f",
+        "commitFingerprint": "fp_593883a7bc282d0f734967e8",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "364920c",
+        "authoredAt": "2026-11-26T21:52:37Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_d0439d26ee401cd3",
+        "commitFingerprint": "fp_14217f9994b6ad796a03c887",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "e16c002",
+        "authoredAt": "2026-11-26T21:43:42Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_c97478a7b95087d9",
+        "commitFingerprint": "fp_2398a6f383f4937b384ecf0b",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "4815124",
+        "authoredAt": "2026-11-24T14:53:33Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_cbb3e0ec37b87d63",
+        "commitFingerprint": "fp_e83d9dc4907b31459c3b3221",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "0e47f21",
+        "authoredAt": "2026-11-24T14:46:32Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_315ec1b674493a53",
+        "commitFingerprint": "fp_16d3cb74d90cdb1d5a94d8b2",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "60ff7c2",
+        "authoredAt": "2026-11-24T14:37:50Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_f581efa1b3b5686d",
+        "commitFingerprint": "fp_4173a12920aec005001a78d1",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "d71c3f8",
+        "authoredAt": "2026-11-24T14:32:45Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_11041469a8c052a8",
+        "commitFingerprint": "fp_62598a0734751c503cb0a21b",
+        "projectSlug": "fip",
+        "projectDisplayName": "Financial Intelligence Platform (FIP)",
+        "shortSha": "aef3454",
+        "authoredAt": "2026-11-23T20:10:19Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_6c8a6a4e51eda5cd",
+        "commitFingerprint": "fp_db0947bd543319a00a819475",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "ca136ed",
+        "authoredAt": "2026-11-03T01:23:19Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_6abd68d1e85ed56b",
+        "commitFingerprint": "fp_0dbd2960d7326bdb2b1d3a22",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "85683c3",
+        "authoredAt": "2026-11-03T00:27:24Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_f30d0eae3ee5e380",
+        "commitFingerprint": "fp_ed2086d81e3f1a37bd5b026f",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "9b031e1",
+        "authoredAt": "2026-11-02T23:52:44Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_8fa94997dee21898",
+        "commitFingerprint": "fp_ed6f91a3eec1287e09afd93f",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "7413352",
+        "authoredAt": "2026-10-30T12:49:11Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_31caeeb8eb729c22",
+        "commitFingerprint": "fp_deb48da072271e213c44214a",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "24c106c",
+        "authoredAt": "2026-10-30T10:51:26Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_826daa8f03952614",
+        "commitFingerprint": "fp_a8ff74d1ce3606b7bb1e4c6b",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "1470985",
+        "authoredAt": "2026-10-30T00:57:13Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_ee212ac863175b14",
+        "commitFingerprint": "fp_0b617da22196c365af4e556d",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "c47dd17",
+        "authoredAt": "2026-10-30T00:18:47Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_76f554938f58dee8",
+        "commitFingerprint": "fp_f52a06c97898289a5d675c06",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "6470e96",
+        "authoredAt": "2026-10-29T21:53:58Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_d1ee8af3bf71545f",
+        "commitFingerprint": "fp_91a2a45436d336e08f06f64a",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "894139e",
+        "authoredAt": "2026-10-29T11:26:01Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_358e073af05c7688",
+        "commitFingerprint": "fp_1ab31662f9a333672ef11991",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "f8b2894",
+        "authoredAt": "2026-10-29T09:47:31Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_67546f5ceece557a",
+        "commitFingerprint": "fp_507c66b2ee42e4bd4b784d59",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "ebff3ee",
+        "authoredAt": "2026-10-28T23:08:34Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_9c5a8ca7a527eceb",
+        "commitFingerprint": "fp_6bb8f3841b4808a1bd936901",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "47a2f45",
+        "authoredAt": "2026-10-28T23:04:45Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_0dfece64f6cf76f3",
+        "commitFingerprint": "fp_6c8ab2aa2e6b5fc51d9fece9",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "57c1fd7",
+        "authoredAt": "2026-10-13T01:06:52Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_3949cd2561b7d15a",
+        "commitFingerprint": "fp_26e0c9e406f45c92a1cf2803",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "667db9f",
+        "authoredAt": "2026-10-13T00:29:31Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      },
+      {
+        "id": "priv_c7876bc153f04583",
+        "commitFingerprint": "fp_f120a9fc72f8001bd59fa730",
+        "projectSlug": "milevora",
+        "projectDisplayName": "Milevora",
+        "shortSha": "df4a7e9",
+        "authoredAt": "2026-08-27T20:45:30Z",
+        "headline": null,
+        "headlineStatus": "withheld"
+      }
+    ],
     "calendar": {
       "source": "verified_private_records",
-      "startDate": "2027-01-01",
+      "startDate": "2026-01-02",
       "endDate": "2027-01-01",
-      "totalPublicEvents": 0,
-      "days": []
+      "totalPublicEvents": 56,
+      "days": [
+        {
+          "date": "2026-01-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-29",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-01-31",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-02-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-29",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-03-31",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-29",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-04-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-29",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-05-31",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-29",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-06-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-29",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-07-31",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-27",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-08-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-29",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-08-31",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-29",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-09-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-02",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-13",
+          "count": 2,
+          "level": 2
+        },
+        {
+          "date": "2026-10-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-24",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-10-28",
+          "count": 2,
+          "level": 2
+        },
+        {
+          "date": "2026-10-29",
+          "count": 3,
+          "level": 3
+        },
+        {
+          "date": "2026-10-30",
+          "count": 4,
+          "level": 4
+        },
+        {
+          "date": "2026-10-31",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-02",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-11-03",
+          "count": 2,
+          "level": 2
+        },
+        {
+          "date": "2026-11-04",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-08",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-09",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-10",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-11",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-13",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-14",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-16",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-23",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-11-24",
+          "count": 4,
+          "level": 4
+        },
+        {
+          "date": "2026-11-25",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-26",
+          "count": 3,
+          "level": 3
+        },
+        {
+          "date": "2026-11-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-11-29",
+          "count": 2,
+          "level": 2
+        },
+        {
+          "date": "2026-11-30",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-12-01",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-02",
+          "count": 4,
+          "level": 4
+        },
+        {
+          "date": "2026-12-03",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-04",
+          "count": 3,
+          "level": 3
+        },
+        {
+          "date": "2026-12-05",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-06",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-07",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-08",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-12-09",
+          "count": 3,
+          "level": 3
+        },
+        {
+          "date": "2026-12-10",
+          "count": 4,
+          "level": 4
+        },
+        {
+          "date": "2026-12-11",
+          "count": 2,
+          "level": 2
+        },
+        {
+          "date": "2026-12-12",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-13",
+          "count": 2,
+          "level": 2
+        },
+        {
+          "date": "2026-12-14",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-12-15",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-16",
+          "count": 3,
+          "level": 3
+        },
+        {
+          "date": "2026-12-17",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-18",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-19",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-20",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-21",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-22",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-23",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-24",
+          "count": 2,
+          "level": 2
+        },
+        {
+          "date": "2026-12-25",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-12-26",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-27",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-28",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-29",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2026-12-30",
+          "count": 0,
+          "level": 0
+        },
+        {
+          "date": "2026-12-31",
+          "count": 1,
+          "level": 1
+        },
+        {
+          "date": "2027-01-01",
+          "count": 2,
+          "level": 2
+        }
+      ]
     },
     "coverage": {
       "authorizedProjectsCount": 3,
-      "syncedProjectsCount": 0,
-      "branchesScannedCount": 0,
+      "syncedProjectsCount": 2,
+      "branchesScannedCount": 10,
       "truncatedByRateLimit": false,
       "incompleteBackfillProjects": [
-        "fip",
-        "ciphergroup",
-        "milevora"
+        "ciphergroup"
       ],
-      "failedProjectSlugs": [],
+      "failedProjectSlugs": [
+        "ciphergroup"
+      ],
       "limitations": [
-        "Authorized strictly for Financial Intelligence Platform (FIP), CipherGroup, and Milevora using an isolated read-only credential.",
-        "Publishes only verified owner commit timestamps, short SHAs, project counts, and explicitly approved headlines (unapproved headlines remain withheld).",
-        "Source code, file paths, diffs, branch names, full commit SHAs, private URLs, and raw API responses are never published.",
-        "Private project synchronization is not yet enabled; public GitHub synchronization operates independently."
+        "Authorized strictly for Financial Intelligence Platform (FIP), CipherGroup, Milevora using an isolated read-only credential.",
+        "Collects only commits with verified GitHub user attribution (@ademkrks); unidentified commits are never attributed to the owner.",
+        "Publishes strictly allowlisted metadata (approved display name, timestamps, short SHAs, counts, and explicitly approved headlines). Unapproved headlines remain withheld.",
+        "Bounded per-run limits: up to 8 branches per authorized project and up to 5 commit pages per branch per pass; each branch tracks independent opaque backfill coverage without exposing branch names.",
+        "Historical backfill or branch coverage is currently incomplete for: ciphergroup. Subsequent sync runs will continue bounded per-branch backfill before marking complete."
       ]
     },
     "stats": {
       "authorizedProjects": 3,
-      "totalCommits": 0,
+      "totalCommits": 56,
       "approvedHeadlines": 0,
-      "withheldHeadlines": 0
+      "withheldHeadlines": 56
     }
   }
 }
