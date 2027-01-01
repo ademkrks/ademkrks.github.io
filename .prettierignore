@@ -1,0 +1,7 @@
+package-lock.json
+src/lib/github/snapshot.json
+build/
+.svelte-kit/
+coverage/
+playwright-report/
+test-results/

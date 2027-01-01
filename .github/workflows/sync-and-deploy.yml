@@ -1,0 +1,146 @@
+name: Sync Public GitHub Data & Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: 'Force static rebuild and GitHub Pages deployment even if GitHub data is unchanged'
+        required: false
+        default: 'false'
+        type: boolean
+  schedule:
+    # Best-effort ~15-minute schedule; GitHub Actions cron timing is not guaranteed.
+    - cron: '*/15 * * * *'
+
+# Top-level minimum permissions; elevated strictly per job where required.
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-sync-deploy
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      should_deploy: ${{ steps.sync.outputs.should_deploy }}
+      sync_ok: ${{ steps.sync.outputs.sync_ok }}
+      content_hash: ${{ steps.sync.outputs.content_hash }}
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore last-known-good snapshot from data/github-snapshot branch
+        run: >-
+          node scripts/github-sync/snapshot-branch.ts restore
+          --snapshot src/lib/github/snapshot.json
+          --state .github-sync-state.json
+          --require-state
+
+      - name: Fetch, validate, deduplicate, and reconcile public and authorized private GitHub data
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          GITHUB_SYNC_USER: ademkrks
+        run: |
+          FLAGS="--write-state"
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.force_deploy }}" = "true" ]; then
+            FLAGS="$FLAGS --force-deploy"
+          fi
+          npm run github:sync -- $FLAGS
+
+      - name: Persist verified public snapshot to data/github-snapshot via isolated worktree
+        if: steps.sync.outputs.sync_ok == 'true' && steps.sync.outputs.should_commit_snapshot == 'true'
+        run: >-
+          node scripts/github-sync/snapshot-branch.ts persist
+          --snapshot src/lib/github/snapshot.json
+          --state .github-sync-state.json
+          --message "chore(github-sync): update verified public snapshot (${{ steps.sync.outputs.content_hash }})"
+
+      - name: Remove temporary local sync state before exit
+        if: always()
+        run: rm -f .github-sync-state.json
+
+  build_and_deploy:
+    needs: sync
+    # Main-branch pushes MUST still require sync_ok == 'true' so failed sync/visibility/privacy checks cannot be bypassed
+    if: needs.sync.outputs.sync_ok == 'true' && (needs.sync.outputs.should_deploy == 'true' || github.event_name == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore latest verified public snapshot from data/github-snapshot
+        run: >-
+          node scripts/github-sync/snapshot-branch.ts restore
+          --snapshot src/lib/github/snapshot.json
+
+      - name: Run verification checks and build static site
+        run: npm run verify
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  record_published:
+    needs: [sync, build_and_deploy]
+    if: success()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Record confirmed Pages deployment timestamp and published content hash
+        run: >-
+          node scripts/github-sync/snapshot-branch.ts mark-published
+          --published-hash "${{ needs.sync.outputs.content_hash }}"
