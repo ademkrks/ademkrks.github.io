@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "username": "ademkrks",
   "syncStatus": "ok",
-  "contentHash": "68c60757fd8e0faccf4a6de0",
-  "lastSuccessfulSyncAt": "2027-01-01T17:55:06.449Z",
-  "lastContentChangeAt": "2027-01-01T17:55:06.449Z",
+  "contentHash": "e8b2a9c0dd5cd52e1278b2ce",
+  "lastSuccessfulSyncAt": "2027-01-01T17:57:43.024Z",
+  "lastContentChangeAt": "2027-01-01T17:57:43.024Z",
   "lastPublishedAt": "2027-01-01T17:56:34.323Z",
   "profile": {
     "login": "ademkrks",
@@ -51,7 +51,7 @@
       },
       "stargazersCount": 0,
       "forksCount": 0,
-      "pushedAt": "2027-01-01T17:54:51Z",
+      "pushedAt": "2027-01-01T17:56:36Z",
       "updatedAt": "2027-01-01T13:02:47Z",
       "trackedBranches": [
         "data/github-snapshot",
@@ -328,10 +328,10 @@
       "defaultBranch": "main",
       "primaryLanguage": "Jupyter Notebook",
       "languages": {},
-      "stargazersCount": 110897,
+      "stargazersCount": 110899,
       "forksCount": 17169,
       "pushedAt": "2026-12-29T17:26:30Z",
-      "updatedAt": "2027-01-01T17:46:22Z",
+      "updatedAt": "2027-01-01T17:56:18Z",
       "trackedBranches": [
         "main"
       ]
@@ -6431,8 +6431,8 @@
     ]
   },
   "privateActivity": {
-    "status": "partial",
-    "lastSuccessfulSyncAt": "2027-01-01T17:55:06.449Z",
+    "status": "ok",
+    "lastSuccessfulSyncAt": "2027-01-01T17:57:43.024Z",
     "projects": [
       {
         "projectSlug": "fip",
@@ -6465,8 +6465,8 @@
         "withheldHeadlinesCount": 0,
         "latestCommitAt": null,
         "oldestCommitAt": null,
-        "backfillComplete": false,
-        "branchesListComplete": false,
+        "backfillComplete": true,
+        "branchesListComplete": true,
         "branchCoverage": [
           {
             "branchId": "br_1e1a9ce323772080",
@@ -6539,7 +6539,7 @@
             "lastIncrementalTruncated": false
           }
         ],
-        "syncStatus": "partial"
+        "syncStatus": "ok"
       },
       {
         "projectSlug": "milevora",
@@ -8961,21 +8961,16 @@
     },
     "coverage": {
       "authorizedProjectsCount": 3,
-      "syncedProjectsCount": 2,
-      "branchesScannedCount": 10,
+      "syncedProjectsCount": 3,
+      "branchesScannedCount": 2,
       "truncatedByRateLimit": false,
-      "incompleteBackfillProjects": [
-        "ciphergroup"
-      ],
-      "failedProjectSlugs": [
-        "ciphergroup"
-      ],
+      "incompleteBackfillProjects": [],
+      "failedProjectSlugs": [],
       "limitations": [
         "Authorized strictly for Financial Intelligence Platform (FIP), CipherGroup, Milevora using an isolated read-only credential.",
         "Collects only commits with verified GitHub user attribution (@ademkrks); unidentified commits are never attributed to the owner.",
         "Publishes strictly allowlisted metadata (approved display name, timestamps, short SHAs, counts, and explicitly approved headlines). Unapproved headlines remain withheld.",
-        "Bounded per-run limits: up to 5 branch-list pages, up to 8 active branch scans per project, and up to 5 commit pages per branch per pass; discovery and backfill resume across runs using strictly opaque identifiers without exposing branch names.",
-        "Historical backfill or branch coverage is currently incomplete for: ciphergroup. Subsequent sync runs will continue bounded per-branch backfill before marking complete."
+        "Bounded per-run limits: up to 5 branch-list pages, up to 8 active branch scans per project, and up to 5 commit pages per branch per pass; discovery and backfill resume across runs using strictly opaque identifiers without exposing branch names."
       ]
     },
     "stats": {
