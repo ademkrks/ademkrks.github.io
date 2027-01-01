@@ -8,6 +8,7 @@ import {
 } from '../../scripts/github-sync/client.ts';
 import { fetchPublicGitHubData } from '../../scripts/github-sync/fetchers.ts';
 import {
+  buildNormalizedSnapshot,
   computeContentHash,
   deduplicateCommits,
   sanitizeHeadline
@@ -22,11 +23,13 @@ import {
   validatePublicSyncState
 } from '../../scripts/github-sync/privacy-guard.ts';
 import {
+  AUTHORIZED_PRIVATE_PROJECT_SLUGS,
   GitHubSnapshotSchema,
   computeSnapshotFreshness,
   createEmptySnapshot,
   type GitHubCommit,
-  type GitHubSnapshot
+  type GitHubSnapshot,
+  type PrivateActivitySnapshot
 } from '#lib/github/schema.ts';
 
 type RouteHandler = (etag?: string) => HttpResult<unknown> | Promise<HttpResult<unknown>>;
@@ -444,12 +447,165 @@ describe('Phase 3 sequential GitHub synchronization pipeline', () => {
     expect(rec2.shouldCommitSnapshot).toBe(false);
   });
 
-  it('2b. preserves ALL delivered src/lib/github/snapshot.json counts (9 owned, 10 external, 161 commits, 4 merged PRs, 1 open PR, 2 issues, 1 release) under full 304 Not Modified simulation', async () => {
-    const deliveredPath = resolve('src/lib/github/snapshot.json');
-    const delivered = GitHubSnapshotSchema.parse(JSON.parse(readFileSync(deliveredPath, 'utf-8')));
-    expect(delivered.contentHash).toBe(computeContentHash(delivered));
-    expect(delivered.lastPublishedAt).toBeNull();
-    expect(delivered.privateActivity.status).toBe('unconfigured');
+  it('2b. preserves ALL deterministic rich-snapshot counts (9 owned, 10 external, 161 commits, 4 merged PRs, 1 open PR, 2 issues, 1 release) under full 304 Not Modified simulation', async () => {
+    const ownedRepos = Array.from({ length: 9 }, (_, i) => ({
+      id: 1000 + i,
+      nodeId: `R_OWN_${i}`,
+      fullName: `ademkrks/repo-${i + 1}`,
+      name: `repo-${i + 1}`,
+      owner: 'ademkrks',
+      isOwned: true,
+      isFork: false,
+      description: `Owned public repository #${i + 1}`,
+      htmlUrl: `https://github.com/ademkrks/repo-${i + 1}`,
+      homepage: null,
+      defaultBranch: 'main',
+      primaryLanguage: i % 2 === 0 ? 'TypeScript' : 'Python',
+      languages: i % 2 === 0 ? { TypeScript: 12000 } : { Python: 8000 },
+      stargazersCount: i === 0 ? 2 : 0,
+      forksCount: 0,
+      pushedAt: '2026-12-30T10:00:00Z',
+      updatedAt: '2026-12-30T10:00:00Z',
+      trackedBranches: ['main']
+    }));
+
+    const externalRepos = Array.from({ length: 10 }, (_, i) => ({
+      id: 2000 + i,
+      nodeId: `R_EXT_${i}`,
+      fullName: i === 0 ? 'dreamshiftdev/dreamshift' : `oss-org-${i}/project-${i}`,
+      name: i === 0 ? 'dreamshift' : `project-${i}`,
+      owner: i === 0 ? 'dreamshiftdev' : `oss-org-${i}`,
+      isOwned: false,
+      isFork: false,
+      description: `External public repository #${i + 1}`,
+      htmlUrl:
+        i === 0
+          ? 'https://github.com/dreamshiftdev/dreamshift'
+          : `https://github.com/oss-org-${i}/project-${i}`,
+      homepage: null,
+      defaultBranch: 'main',
+      primaryLanguage: 'TypeScript',
+      languages: {},
+      stargazersCount: 10 + i,
+      forksCount: 2,
+      pushedAt: '2026-12-29T10:00:00Z',
+      updatedAt: '2026-12-29T10:00:00Z',
+      trackedBranches: ['main']
+    }));
+
+    const fixtureCommits: GitHubCommit[] = Array.from({ length: 161 }, (_, i) => {
+      const hex = (i + 1).toString(16).padStart(7, '0');
+      const sha = `${hex}aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`;
+      const repo = ownedRepos[i % ownedRepos.length]!;
+      return {
+        sha,
+        shortSha: sha.slice(0, 7),
+        repoFullName: repo.fullName,
+        isExternalRepo: false,
+        branch: 'main',
+        messageHeadline: `feat: deterministic commit #${i + 1}`,
+        authoredAt: `2026-12-${String((i % 28) + 1).padStart(2, '0')}T10:00:00Z`,
+        authorLogin: 'ademkrks',
+        isOwnContribution: true,
+        htmlUrl: `${repo.htmlUrl}/commit/${sha}`
+      };
+    });
+
+    const fixturePrs = [
+      ...Array.from({ length: 4 }, (_, i) => ({
+        nodeId: `PR_MERGED_${i + 1}`,
+        number: 8000 + i,
+        repoFullName: 'dreamshiftdev/dreamshift',
+        isExternalRepo: true,
+        title: `Merged PR #${i + 1}`,
+        state: 'merged' as const,
+        createdAt: '2026-12-20T10:00:00Z',
+        updatedAt: '2026-12-25T10:00:00Z',
+        mergedAt: '2026-12-25T10:00:00Z',
+        htmlUrl: `https://github.com/dreamshiftdev/dreamshift/pull/${8000 + i}`,
+        authorLogin: 'ademkrks',
+        isOwnContribution: true
+      })),
+      {
+        nodeId: 'PR_OPEN_1',
+        number: 8109,
+        repoFullName: 'dreamshiftdev/dreamshift',
+        isExternalRepo: true,
+        title: 'Open PR #8109',
+        state: 'open' as const,
+        createdAt: '2026-12-26T10:00:00Z',
+        updatedAt: '2026-12-28T10:00:00Z',
+        mergedAt: null,
+        htmlUrl: 'https://github.com/dreamshiftdev/dreamshift/pull/8109',
+        authorLogin: 'ademkrks',
+        isOwnContribution: true
+      }
+    ];
+
+    const fixtureIssues = [
+      {
+        nodeId: 'ISS_FIX_1',
+        number: 1,
+        repoFullName: 'ademkrks/repo-1',
+        isExternalRepo: false,
+        title: 'Deterministic issue #1',
+        state: 'open' as const,
+        createdAt: '2026-12-21T10:00:00Z',
+        updatedAt: '2026-12-21T10:00:00Z',
+        htmlUrl: 'https://github.com/ademkrks/repo-1/issues/1',
+        authorLogin: 'ademkrks',
+        isOwnContribution: true
+      },
+      {
+        nodeId: 'ISS_FIX_2',
+        number: 2,
+        repoFullName: 'ademkrks/repo-2',
+        isExternalRepo: false,
+        title: 'Deterministic issue #2',
+        state: 'closed' as const,
+        createdAt: '2026-12-22T10:00:00Z',
+        updatedAt: '2026-12-23T10:00:00Z',
+        htmlUrl: 'https://github.com/ademkrks/repo-2/issues/2',
+        authorLogin: 'ademkrks',
+        isOwnContribution: true
+      }
+    ];
+
+    const fixtureReleases = [
+      {
+        id: 9001,
+        repoFullName: 'ademkrks/repo-1',
+        tagName: 'v1.0.0',
+        name: 'Initial release',
+        publishedAt: '2026-12-24T10:00:00Z',
+        htmlUrl: 'https://github.com/ademkrks/repo-1/releases/tag/v1.0.0',
+        isPrerelease: false
+      }
+    ];
+
+    const deterministicFixture = buildNormalizedSnapshot({
+      username: 'ademkrks',
+      profile: {
+        login: 'ademkrks',
+        name: 'Ali Adem Karakaş',
+        html_url: 'https://github.com/ademkrks',
+        public_repos: 9,
+        followers: 6,
+        created_at: '2025-04-13T18:02:36Z'
+      },
+      repositories: [...ownedRepos, ...externalRepos],
+      commits: fixtureCommits,
+      pullRequests: fixturePrs,
+      issues: fixtureIssues,
+      releases: fixtureReleases,
+      branchesScanned: 9,
+      truncatedBySearchLimit: false,
+      truncatedByRateLimit: false,
+      failedEndpoints: [],
+      nowIso: '2026-12-30T23:20:00.000Z'
+    });
+    expect(deterministicFixture.contentHash).toBe(computeContentHash(deterministicFixture));
+    expect(() => assertSnapshotPrivacy(deterministicFixture)).not.toThrow();
 
     const all304Transport: GitHubTransport = {
       async request<T>(_endpoint: string, options?: { etag?: string }): Promise<HttpResult<T>> {
@@ -464,9 +620,11 @@ describe('Phase 3 sequential GitHub synchronization pipeline', () => {
         '/users/ademkrks/repos?type=owner&sort=pushed&per_page=100': '"etag-cached"'
       },
       multiPageEndpoints: [],
-      knownExternalRepos: delivered.repositories.filter((r) => !r.isOwned).map((r) => r.fullName),
-      lastHeartbeatAt: delivered.lastSuccessfulSyncAt,
-      lastPublishedContentHash: delivered.contentHash,
+      knownExternalRepos: deterministicFixture.repositories
+        .filter((r) => !r.isOwned)
+        .map((r) => r.fullName),
+      lastHeartbeatAt: deterministicFixture.lastSuccessfulSyncAt,
+      lastPublishedContentHash: deterministicFixture.contentHash,
       lastPublishedAt: '2026-12-30T23:25:00.000Z'
     });
 
@@ -474,23 +632,23 @@ describe('Phase 3 sequential GitHub synchronization pipeline', () => {
       username: 'ademkrks',
       transport: all304Transport,
       previousState: cachedState,
-      previousSnapshot: delivered,
+      previousSnapshot: deterministicFixture,
       nowIso: '2026-12-30T23:35:00.000Z'
     });
 
     expect(sync304.snapshot.syncStatus).toBe('ok');
-    expect(sync304.snapshot.stats.ownedPublicRepos).toBe(delivered.stats.ownedPublicRepos);
-    expect(sync304.snapshot.stats.externalPublicRepos).toBe(delivered.stats.externalPublicRepos);
-    expect(sync304.snapshot.stats.trackedCommits).toBe(delivered.stats.trackedCommits);
-    expect(sync304.snapshot.stats.mergedPullRequests).toBe(delivered.stats.mergedPullRequests);
-    expect(sync304.snapshot.stats.openPullRequests).toBe(delivered.stats.openPullRequests);
-    expect(sync304.snapshot.stats.totalIssues).toBe(delivered.stats.totalIssues);
-    expect(sync304.snapshot.stats.totalReleases).toBe(delivered.stats.totalReleases);
-    expect(sync304.snapshot.contentHash).toBe(delivered.contentHash);
+    expect(sync304.snapshot.stats.ownedPublicRepos).toBe(9);
+    expect(sync304.snapshot.stats.externalPublicRepos).toBe(10);
+    expect(sync304.snapshot.stats.trackedCommits).toBe(161);
+    expect(sync304.snapshot.stats.mergedPullRequests).toBe(4);
+    expect(sync304.snapshot.stats.openPullRequests).toBe(1);
+    expect(sync304.snapshot.stats.totalIssues).toBe(2);
+    expect(sync304.snapshot.stats.totalReleases).toBe(1);
+    expect(sync304.snapshot.contentHash).toBe(deterministicFixture.contentHash);
 
-    const rec = reconcileSnapshot(delivered, sync304.snapshot, {
+    const rec = reconcileSnapshot(deterministicFixture, sync304.snapshot, {
       nowIso: '2026-12-30T23:35:00.000Z',
-      lastPublishedContentHash: delivered.contentHash,
+      lastPublishedContentHash: deterministicFixture.contentHash,
       lastPublishedAt: '2026-12-30T23:25:00.000Z',
       unverifiedVisibilityRepos: sync304.unverifiedVisibilityRepos
     });
@@ -498,6 +656,248 @@ describe('Phase 3 sequential GitHub synchronization pipeline', () => {
     expect(rec.changed).toBe(false);
     expect(rec.shouldDeploy).toBe(false);
     expect(rec.shouldCommitSnapshot).toBe(false);
+  });
+
+  it('2c. handles already-published snapshots with configured partial/ok private activity across 304 syncs and private activation transitions', async () => {
+    const routes = buildBaselineRoutes();
+    const transport = createMockTransport(routes);
+
+    // Seed an already-published public snapshot (lastPublishedAt !== null)
+    const initialPublic = await fetchPublicGitHubData({
+      username: 'ademkrks',
+      transport,
+      previousState: createEmptySyncState(),
+      previousSnapshot: createEmptySnapshot('ademkrks'),
+      nowIso: '2027-01-01T13:03:00.000Z'
+    });
+    const initialPublishedAt = '2027-01-01T13:04:26.571Z';
+    const publishedPublicSnapshot: GitHubSnapshot = {
+      ...initialPublic.snapshot,
+      lastPublishedAt: initialPublishedAt
+    };
+
+    // Build deterministic configured private activity (matching partial multi-project production shape:
+    // FIP ok with 41 commits, CipherGroup partial due to branch cap with 0 commits, Milevora ok with 15 commits)
+    const privateCommits = [
+      ...Array.from({ length: 41 }, (_, i) => {
+        const hex = (i + 1).toString(16).padStart(16, '0');
+        return {
+          id: `priv_${hex}`,
+          commitFingerprint: `fp_${hex.padEnd(24, 'a')}`,
+          projectSlug: 'fip' as const,
+          projectDisplayName: 'Financial Intelligence Platform (FIP)' as const,
+          shortSha: hex.slice(-7),
+          authoredAt: `2026-12-${String((i % 28) + 1).padStart(2, '0')}T12:00:00Z`,
+          headline: null,
+          headlineStatus: 'withheld' as const
+        };
+      }),
+      ...Array.from({ length: 15 }, (_, i) => {
+        const hex = (1000 + i).toString(16).padStart(16, '0');
+        return {
+          id: `priv_${hex}`,
+          commitFingerprint: `fp_${hex.padEnd(24, 'b')}`,
+          projectSlug: 'milevora' as const,
+          projectDisplayName: 'Milevora' as const,
+          shortSha: hex.slice(-7),
+          authoredAt: `2026-10-${String((i % 28) + 1).padStart(2, '0')}T12:00:00Z`,
+          headline: null,
+          headlineStatus: 'withheld' as const
+        };
+      })
+    ];
+
+    const configuredPrivateActivity: PrivateActivitySnapshot = {
+      ...publishedPublicSnapshot.privateActivity,
+      status: 'partial',
+      lastSuccessfulSyncAt: '2027-01-01T14:02:06.627Z',
+      projects: [
+        {
+          projectSlug: 'fip',
+          displayName: 'Financial Intelligence Platform (FIP)',
+          visibility: 'private',
+          commitCount: 41,
+          approvedHeadlinesCount: 0,
+          withheldHeadlinesCount: 41,
+          latestCommitAt: '2026-12-28T12:00:00Z',
+          oldestCommitAt: '2026-12-01T12:00:00Z',
+          backfillComplete: true,
+          branchesListComplete: true,
+          branchCoverage: [
+            {
+              branchId: 'br_0000000000000001',
+              backfillComplete: true,
+              oldestCommitAt: '2026-12-01T12:00:00Z',
+              latestCommitAt: '2026-12-28T12:00:00Z',
+              lastIncrementalTruncated: false
+            }
+          ],
+          syncStatus: 'ok'
+        },
+        {
+          projectSlug: 'ciphergroup',
+          displayName: 'CipherGroup',
+          visibility: 'private',
+          commitCount: 0,
+          approvedHeadlinesCount: 0,
+          withheldHeadlinesCount: 0,
+          latestCommitAt: null,
+          oldestCommitAt: null,
+          backfillComplete: false,
+          branchesListComplete: false,
+          branchCoverage: [
+            {
+              branchId: 'br_0000000000000002',
+              backfillComplete: true,
+              oldestCommitAt: null,
+              latestCommitAt: null,
+              lastIncrementalTruncated: false
+            }
+          ],
+          syncStatus: 'partial'
+        },
+        {
+          projectSlug: 'milevora',
+          displayName: 'Milevora',
+          visibility: 'private',
+          commitCount: 15,
+          approvedHeadlinesCount: 0,
+          withheldHeadlinesCount: 15,
+          latestCommitAt: '2026-10-15T12:00:00Z',
+          oldestCommitAt: '2026-10-01T12:00:00Z',
+          backfillComplete: true,
+          branchesListComplete: true,
+          branchCoverage: [
+            {
+              branchId: 'br_0000000000000003',
+              backfillComplete: true,
+              oldestCommitAt: '2026-10-01T12:00:00Z',
+              latestCommitAt: '2026-10-15T12:00:00Z',
+              lastIncrementalTruncated: false
+            }
+          ],
+          syncStatus: 'ok'
+        }
+      ],
+      commits: privateCommits,
+      coverage: {
+        authorizedProjectsCount: 3,
+        syncedProjectsCount: 2,
+        branchesScannedCount: 10,
+        truncatedByRateLimit: false,
+        incompleteBackfillProjects: ['ciphergroup'],
+        failedProjectSlugs: ['ciphergroup'],
+        limitations: ['Bounded per-run limits applied; CipherGroup branch list exceeded cap.']
+      },
+      stats: {
+        authorizedProjects: 3,
+        totalCommits: 56,
+        approvedHeadlines: 0,
+        withheldHeadlines: 56
+      }
+    };
+
+    // Transition: public endpoints return 304 while private sync activates with 56 commits
+    const pub304 = await fetchPublicGitHubData({
+      username: 'ademkrks',
+      transport,
+      previousState: validatePublicSyncState({
+        ...initialPublic.nextState,
+        lastPublishedContentHash: publishedPublicSnapshot.contentHash,
+        lastPublishedAt: initialPublishedAt
+      }),
+      previousSnapshot: publishedPublicSnapshot,
+      nowIso: '2027-01-01T14:02:06.627Z'
+    });
+
+    const candidateWithPrivateDraft: GitHubSnapshot = {
+      ...pub304.snapshot,
+      privateActivity: configuredPrivateActivity
+    };
+    const candidateWithPrivate = GitHubSnapshotSchema.parse({
+      ...candidateWithPrivateDraft,
+      contentHash: computeContentHash(candidateWithPrivateDraft)
+    });
+    expect(() => assertSnapshotPrivacy(candidateWithPrivate)).not.toThrow();
+    expect(candidateWithPrivate.contentHash).not.toBe(publishedPublicSnapshot.contentHash);
+
+    const recActivated = reconcileSnapshot(publishedPublicSnapshot, candidateWithPrivate, {
+      nowIso: '2027-01-01T14:02:06.627Z',
+      lastPublishedContentHash: publishedPublicSnapshot.contentHash,
+      lastPublishedAt: initialPublishedAt,
+      unverifiedVisibilityRepos: pub304.unverifiedVisibilityRepos
+    });
+    expect(recActivated.ok).toBe(true);
+    expect(recActivated.changed).toBe(true);
+    expect(recActivated.hasUnpublishedChange).toBe(true);
+    expect(recActivated.shouldDeploy).toBe(true);
+    expect(recActivated.shouldCommitSnapshot).toBe(true);
+    // Prior lastPublishedAt is preserved until Pages deployment actually confirms
+    expect(recActivated.snapshot.lastPublishedAt).toBe(initialPublishedAt);
+    expect(recActivated.snapshot.privateActivity.status).toBe('partial');
+    expect(recActivated.snapshot.privateActivity.stats.totalCommits).toBe(56);
+
+    // Subsequent unchanged 304 run AFTER the private snapshot has been published -> skip deploy
+    const secondPublishedAt = '2027-01-01T14:05:00.000Z';
+    const publishedWithPrivate: GitHubSnapshot = {
+      ...recActivated.snapshot,
+      lastPublishedAt: secondPublishedAt
+    };
+    const pub304Again = await fetchPublicGitHubData({
+      username: 'ademkrks',
+      transport,
+      previousState: validatePublicSyncState({
+        ...pub304.nextState,
+        lastPublishedContentHash: publishedWithPrivate.contentHash,
+        lastPublishedAt: secondPublishedAt
+      }),
+      previousSnapshot: publishedWithPrivate,
+      nowIso: '2027-01-01T14:20:00.000Z'
+    });
+    const unchangedCandidateDraft: GitHubSnapshot = {
+      ...pub304Again.snapshot,
+      privateActivity: configuredPrivateActivity
+    };
+    const unchangedCandidate = GitHubSnapshotSchema.parse({
+      ...unchangedCandidateDraft,
+      contentHash: computeContentHash(unchangedCandidateDraft)
+    });
+    const recUnchanged = reconcileSnapshot(publishedWithPrivate, unchangedCandidate, {
+      nowIso: '2027-01-01T14:20:00.000Z',
+      lastPublishedContentHash: publishedWithPrivate.contentHash,
+      lastPublishedAt: secondPublishedAt,
+      unverifiedVisibilityRepos: pub304Again.unverifiedVisibilityRepos
+    });
+    expect(recUnchanged.ok).toBe(true);
+    expect(recUnchanged.changed).toBe(false);
+    expect(recUnchanged.shouldDeploy).toBe(false);
+    expect(recUnchanged.shouldCommitSnapshot).toBe(false);
+    expect(recUnchanged.snapshot.lastPublishedAt).toBe(secondPublishedAt);
+    expect(recUnchanged.snapshot.privateActivity.stats.totalCommits).toBe(56);
+  });
+
+  it('2d. enforces structural, hash, allowlist, and privacy invariants on the active workspace snapshot.json without assuming unconfigured or unpublished state', () => {
+    const activePath = resolve('src/lib/github/snapshot.json');
+    const active = GitHubSnapshotSchema.parse(JSON.parse(readFileSync(activePath, 'utf-8')));
+
+    expect(active.contentHash).toBe(computeContentHash(active));
+    expect(() => assertSnapshotPrivacy(active)).not.toThrow();
+
+    const allowedSlugs = new Set<string>(AUTHORIZED_PRIVATE_PROJECT_SLUGS);
+    for (const proj of active.privateActivity.projects) {
+      expect(allowedSlugs.has(proj.projectSlug)).toBe(true);
+      expect(proj.visibility).toBe('private');
+    }
+    for (const commit of active.privateActivity.commits) {
+      expect(allowedSlugs.has(commit.projectSlug)).toBe(true);
+      expect(commit.id).toMatch(/^priv_[0-9a-f]{16}$/);
+      expect(commit.shortSha).toMatch(/^[0-9a-f]{7}$/i);
+      if (commit.headlineStatus === 'withheld') {
+        expect(commit.headline).toBeNull();
+      } else {
+        expect(commit.headline).not.toBeNull();
+      }
+    }
   });
 
   it('3. incrementally adds new commit and new external PR while retaining >250 verified historical commits without archive truncation', async () => {

@@ -485,10 +485,20 @@ export function buildVirtualTree(
               {
                 status: snapshot.privateActivity.status,
                 lastSuccessfulSyncAt: snapshot.privateActivity.lastSuccessfulSyncAt,
-                projects: snapshot.privateActivity.projects,
+                projects: snapshot.privateActivity.projects.map((p) => ({
+                  projectSlug: p.projectSlug,
+                  displayName: p.displayName,
+                  commitCount: p.commitCount,
+                  approvedHeadlinesCount: p.approvedHeadlinesCount,
+                  withheldHeadlinesCount: p.withheldHeadlinesCount,
+                  latestCommitAt: p.latestCommitAt,
+                  syncStatus: p.syncStatus,
+                  backfillComplete: p.backfillComplete,
+                  branchesListComplete: p.branchesListComplete
+                })),
                 stats: snapshot.privateActivity.stats,
                 coverage: snapshot.privateActivity.coverage,
-                commits: snapshot.privateActivity.commits.slice(0, 40)
+                commits: snapshot.privateActivity.commits.slice(0, 8)
               },
               null,
               2
