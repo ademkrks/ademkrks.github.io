@@ -49,6 +49,12 @@ export const PrivateBranchCheckpointSchema = z
       .regex(/^priv_[0-9a-f]{16}$/)
       .nullable()
       .default(null),
+    /** Opaque tip commit ID (`priv_<16hex>`) observed when this branch was last fully reconciled (enables O(1) unchanged-tip detection without storing raw SHAs). */
+    lastObservedTipId: z
+      .string()
+      .regex(/^priv_[0-9a-f]{16}$/)
+      .nullable()
+      .default(null),
     /** Whether pagination immutability/continuity was verified across every resumed boundary of this recovery sweep. */
     recoveryBoundaryVerified: z.boolean().default(true)
   })
@@ -71,6 +77,75 @@ export function createEmptyPrivateSyncCheckpoints(): PrivateSyncCheckpoints {
     fip: [],
     ciphergroup: [],
     milevora: []
+  };
+}
+
+/**
+ * Privacy-safe opaque resumable branch-discovery state persisted ONLY in sync-state.json.
+ * Stores strictly opaque hashes (`br_<16hex>`, `bpg_<16hex>`, `bset_<16hex>`), page numbers,
+ * and booleans — NEVER raw private branch names, raw URLs, or full 40-char commit SHAs.
+ */
+export const PrivateProjectDiscoveryStateSchema = z
+  .object({
+    nextBranchListPage: z.number().int().min(1).nullable().default(null),
+    branchListBoundaryPageHash: z
+      .string()
+      .regex(/^bpg_[0-9a-f]{16}$/)
+      .nullable()
+      .default(null),
+    branchListBoundaryTailId: z
+      .string()
+      .regex(/^br_[0-9a-f]{16}$/)
+      .nullable()
+      .default(null),
+    branchListBoundaryVerified: z.boolean().default(true),
+    sweepObservedBranchIds: z.array(z.string().regex(/^br_[0-9a-f]{16}$/)).default([]),
+    cycleScannedBranchIds: z.array(z.string().regex(/^br_[0-9a-f]{16}$/)).default([]),
+    branchListCompleteForCycle: z.boolean().default(false),
+    lastCompletedBranchSetHash: z
+      .string()
+      .regex(/^bset_[0-9a-f]{16}$/)
+      .nullable()
+      .default(null)
+  })
+  .strict();
+
+export type PrivateProjectDiscoveryState = z.infer<typeof PrivateProjectDiscoveryStateSchema>;
+
+export function createEmptyPrivateProjectDiscoveryState(): PrivateProjectDiscoveryState {
+  return {
+    nextBranchListPage: null,
+    branchListBoundaryPageHash: null,
+    branchListBoundaryTailId: null,
+    branchListBoundaryVerified: true,
+    sweepObservedBranchIds: [],
+    cycleScannedBranchIds: [],
+    branchListCompleteForCycle: false,
+    lastCompletedBranchSetHash: null
+  };
+}
+
+export const PrivateSyncDiscoverySchema = z
+  .object({
+    fip: PrivateProjectDiscoveryStateSchema.default(() =>
+      createEmptyPrivateProjectDiscoveryState()
+    ),
+    ciphergroup: PrivateProjectDiscoveryStateSchema.default(() =>
+      createEmptyPrivateProjectDiscoveryState()
+    ),
+    milevora: PrivateProjectDiscoveryStateSchema.default(() =>
+      createEmptyPrivateProjectDiscoveryState()
+    )
+  })
+  .strict();
+
+export type PrivateSyncDiscovery = z.infer<typeof PrivateSyncDiscoverySchema>;
+
+export function createEmptyPrivateSyncDiscovery(): PrivateSyncDiscovery {
+  return {
+    fip: createEmptyPrivateProjectDiscoveryState(),
+    ciphergroup: createEmptyPrivateProjectDiscoveryState(),
+    milevora: createEmptyPrivateProjectDiscoveryState()
   };
 }
 
@@ -139,7 +214,8 @@ export const GitHubSyncStateSchema = z.object({
   lastPublishedAt: z.string().nullable().default(null),
   privateCheckpoints: PrivateSyncCheckpointsSchema.default(() =>
     createEmptyPrivateSyncCheckpoints()
-  )
+  ),
+  privateDiscovery: PrivateSyncDiscoverySchema.default(() => createEmptyPrivateSyncDiscovery())
 });
 
 export type GitHubSyncState = z.infer<typeof GitHubSyncStateSchema>;
@@ -153,7 +229,8 @@ export function createEmptySyncState(): GitHubSyncState {
     lastHeartbeatAt: null,
     lastPublishedContentHash: null,
     lastPublishedAt: null,
-    privateCheckpoints: createEmptyPrivateSyncCheckpoints()
+    privateCheckpoints: createEmptyPrivateSyncCheckpoints(),
+    privateDiscovery: createEmptyPrivateSyncDiscovery()
   };
 }
 
@@ -228,14 +305,17 @@ export function validatePublicSyncState(raw: unknown): GitHubSyncState {
       'Security violation: token or credential pattern detected in public sync-state.'
     );
   }
-  const privateCheckpointsSerialized = JSON.stringify(parsed.privateCheckpoints);
+  const privateStateSerialized = JSON.stringify({
+    privateCheckpoints: parsed.privateCheckpoints,
+    privateDiscovery: parsed.privateDiscovery
+  });
   if (
-    FULL_SHA_40_REGEX.test(privateCheckpointsSerialized) ||
-    PRIVATE_FORBIDDEN_URL_REGEX.test(privateCheckpointsSerialized) ||
-    PRIVATE_OWNER_REPO_SLUG_REGEX.test(privateCheckpointsSerialized)
+    FULL_SHA_40_REGEX.test(privateStateSerialized) ||
+    PRIVATE_FORBIDDEN_URL_REGEX.test(privateStateSerialized) ||
+    PRIVATE_OWNER_REPO_SLUG_REGEX.test(privateStateSerialized)
   ) {
     throw new Error(
-      'Privacy violation: raw private identifier or URL detected in privateCheckpoints.'
+      'Privacy violation: raw private identifier or URL detected in privateCheckpoints or privateDiscovery.'
     );
   }
   return parsed;

@@ -1702,4 +1702,490 @@ describe('Phase 3.1 & 3.2 hardened selective private repository integration', ()
       false
     );
   });
+
+  it('15. Phase 5.3: >8 branches (CipherGroup 12-branch scenario) completes across bounded runs without starving branches #9-#12 and stays ok in steady state', async () => {
+    interface MockBranchCommit {
+      sha: string;
+      date: string;
+      message: string;
+      authorLogin?: string | null;
+    }
+
+    const mkSha = (tag: string, n: number) =>
+      `${tag}${n.toString(16).padStart(40 - tag.length, '0')}`;
+
+    // Simulate CipherGroup with 12 branches: first 8 have only non-owner commits (0 @ademkrks commits,
+    // matching real CipherGroup behavior), while branches 9..12 contain verified @ademkrks commits!
+    const cipherBranches: Record<string, { tipSha: string; commits: MockBranchCommit[] }> = {};
+    for (let i = 1; i <= 12; i++) {
+      const name = i === 1 ? 'main' : `feature/branch-${String(i).padStart(2, '0')}`;
+      const sha = mkSha('c5', i);
+      const isOwnerBranch = i >= 9;
+      cipherBranches[name] = {
+        tipSha: sha,
+        commits: isOwnerBranch
+          ? [
+              {
+                sha,
+                date: `2026-12-${String(i).padStart(2, '0')}T10:00:00Z`,
+                message: `confidential work on ${name}`,
+                authorLogin: 'ademkrks'
+              }
+            ]
+          : [
+              {
+                sha,
+                date: `2026-11-${String(i).padStart(2, '0')}T10:00:00Z`,
+                message: 'unattributed commit',
+                authorLogin: null
+              }
+            ]
+      };
+    }
+
+    const fipSha = mkSha('f5', 1);
+    const milevoraSha = mkSha('e5', 1);
+
+    const repoData: Record<
+      string,
+      Record<string, { tipSha: string; commits: MockBranchCommit[] }>
+    > = {
+      FIP: {
+        main: {
+          tipSha: fipSha,
+          commits: [
+            {
+              sha: fipSha,
+              date: '2026-12-20T10:00:00Z',
+              message: 'fip work',
+              authorLogin: 'ademkrks'
+            }
+          ]
+        }
+      },
+      ciphergroup: cipherBranches,
+      Milevora: {
+        main: {
+          tipSha: milevoraSha,
+          commits: [
+            {
+              sha: milevoraSha,
+              date: '2026-12-19T10:00:00Z',
+              message: 'milevora work',
+              authorLogin: 'ademkrks'
+            }
+          ]
+        }
+      }
+    };
+
+    const createServer = () => {
+      const requested: string[] = [];
+      const transport: GitHubTransport = {
+        async request<T>(endpoint: string): Promise<HttpResult<T>> {
+          requested.push(endpoint);
+          const url = new URL(endpoint, 'https://api.github.com');
+          const repoMatch = url.pathname.match(/^\/repos\/ademkrks\/([^/]+)$/);
+          if (repoMatch?.[1]) {
+            return ok({
+              full_name: `ademkrks/${repoMatch[1]}`,
+              private: true,
+              default_branch: 'main'
+            }) as HttpResult<T>;
+          }
+          const brMatch = url.pathname.match(/^\/repos\/ademkrks\/([^/]+)\/branches$/);
+          if (brMatch?.[1]) {
+            const branches = repoData[brMatch[1]] ?? {};
+            const entries = Object.entries(branches)
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([name, info]) => ({ name, commit: { sha: info.tipSha } }));
+            const perPage = Number.parseInt(url.searchParams.get('per_page') ?? '100', 10);
+            const page = Number.parseInt(url.searchParams.get('page') ?? '1', 10);
+            const start = (page - 1) * perPage;
+            const slice = entries.slice(start, start + perPage);
+            const hasMore = start + perPage < entries.length;
+            const nextUrl = new URL(url.toString());
+            nextUrl.searchParams.set('page', String(page + 1));
+            return ok(slice, {
+              linkHeader: hasMore ? `<${nextUrl.toString()}>; rel="next"` : undefined
+            }) as HttpResult<T>;
+          }
+          const cMatch = url.pathname.match(/^\/repos\/ademkrks\/([^/]+)\/commits$/);
+          if (cMatch?.[1]) {
+            const shaParam = url.searchParams.get('sha') ?? 'main';
+            const branches = repoData[cMatch[1]] ?? {};
+            const found =
+              branches[shaParam] ??
+              Object.values(branches).find(
+                (b) => b.tipSha.toLowerCase() === shaParam.toLowerCase()
+              );
+            const items = (found?.commits ?? []).map((c) => ({
+              sha: c.sha,
+              commit: { message: c.message, author: { date: c.date } },
+              author: c.authorLogin === null ? null : { login: c.authorLogin ?? 'ademkrks' }
+            }));
+            return ok(items) as HttpResult<T>;
+          }
+          throw new GitHubApiError(`Unhandled: ${endpoint}`, 404);
+        }
+      };
+      return { transport, requested };
+    };
+
+    // Run 1 (maxBranchesPerRepo = 8): scans first 8 branches -> CipherGroup MUST stay partial (4 deferred)
+    const s1 = createServer();
+    const run1 = await fetchAuthorizedPrivateActivity({
+      username: 'ademkrks',
+      privateTransport: s1.transport,
+      maxBranchesPerRepo: 8,
+      nowIso: '2026-12-30T10:00:00.000Z'
+    });
+    const cipher1 = run1.privateActivity.projects.find((p) => p.projectSlug === 'ciphergroup')!;
+    expect(run1.privateActivity.status).toBe('partial');
+    expect(cipher1.syncStatus).toBe('partial');
+    expect(cipher1.branchesListComplete).toBe(false);
+    expect(cipher1.backfillComplete).toBe(false);
+    expect(run1.nextDiscovery.ciphergroup.cycleScannedBranchIds).toHaveLength(8);
+    expect(
+      s1.requested.filter((e) => e.startsWith('/repos/ademkrks/ciphergroup/commits')).length
+    ).toBe(8);
+
+    // Privacy check: zero raw branch names or 40-char SHAs in nextDiscovery, nextCheckpoints, or privateActivity
+    const serializedState1 = JSON.stringify({
+      activity: run1.privateActivity,
+      checkpoints: run1.nextCheckpoints,
+      discovery: run1.nextDiscovery
+    });
+    expect(serializedState1).not.toContain('feature/branch-');
+    expect(serializedState1).not.toMatch(/[0-9a-f]{40}/i);
+    expect(() =>
+      validatePublicSyncState({
+        ...createEmptySyncState(),
+        privateCheckpoints: run1.nextCheckpoints,
+        privateDiscovery: run1.nextDiscovery
+      })
+    ).not.toThrow();
+
+    // Run 2: skips the 8 unchanged-tip branches already scanned in Run 1, scans ONLY the remaining 4!
+    const s2 = createServer();
+    const run2 = await fetchAuthorizedPrivateActivity({
+      username: 'ademkrks',
+      privateTransport: s2.transport,
+      previousPrivateActivity: run1.privateActivity,
+      previousCheckpoints: run1.nextCheckpoints,
+      previousDiscovery: run1.nextDiscovery,
+      maxBranchesPerRepo: 8,
+      nowIso: '2026-12-30T10:15:00.000Z'
+    });
+    const cipher2 = run2.privateActivity.projects.find((p) => p.projectSlug === 'ciphergroup')!;
+    expect(
+      s2.requested.filter((e) => e.startsWith('/repos/ademkrks/ciphergroup/commits')).length
+    ).toBe(4);
+    expect(cipher2.syncStatus).toBe('ok');
+    expect(cipher2.branchesListComplete).toBe(true);
+    expect(cipher2.backfillComplete).toBe(true);
+    expect(cipher2.commitCount).toBe(4); // All 4 commits from branches #9-#12 recovered!
+    expect(cipher2.withheldHeadlinesCount).toBe(4); // Fail-closed headline policy preserved!
+    expect(cipher2.branchCoverage).toHaveLength(12);
+    expect(run2.privateActivity.status).toBe('ok');
+    expect(run2.nextDiscovery.ciphergroup.lastCompletedBranchSetHash).toMatch(
+      /^bset_[0-9a-f]{16}$/
+    );
+
+    // Run 3 (steady state): 0 new commits -> ALL 12 unchanged-tip branches fast-path with 0 /commits calls!
+    const s3 = createServer();
+    const run3 = await fetchAuthorizedPrivateActivity({
+      username: 'ademkrks',
+      privateTransport: s3.transport,
+      previousPrivateActivity: run2.privateActivity,
+      previousCheckpoints: run2.nextCheckpoints,
+      previousDiscovery: run2.nextDiscovery,
+      maxBranchesPerRepo: 8,
+      nowIso: '2026-12-30T10:30:00.000Z'
+    });
+    expect(run3.privateActivity.status).toBe('ok');
+    expect(
+      s3.requested.filter((e) => e.startsWith('/repos/ademkrks/ciphergroup/commits')).length
+    ).toBe(0);
+    expect(
+      run3.privateActivity.projects.find((p) => p.projectSlug === 'ciphergroup')?.commitCount
+    ).toBe(4);
+  });
+
+  it('16. Phase 5.3: multi-page /branches pagination resumes across API failures, rate limits, pagination drift, branch creation/deletion/renaming, and force-push rewrites', async () => {
+    interface MockCommit {
+      sha: string;
+      date: string;
+      message: string;
+    }
+
+    const mkSha = (tag: string, n: number) =>
+      `${tag}${n.toString(16).padStart(40 - tag.length, '0')}`;
+
+    // 9 branches across 3 /branches pages (branchPerPage=3, maxBranchListPagesPerRun=2, maxBranchesPerRepo=4)
+    const cipherBranches = new Map<string, MockCommit[]>();
+    for (let i = 1; i <= 9; i++) {
+      const name = i === 1 ? 'main' : `topic/part-${String(i).padStart(2, '0')}`;
+      cipherBranches.set(name, [
+        {
+          sha: mkSha('b9', i),
+          date: `2026-12-${String(10 + i).padStart(2, '0')}T10:00:00Z`,
+          message: `commit for ${name}`
+        }
+      ]);
+    }
+    const fipSha = mkSha('fa', 1);
+    const milevoraSha = mkSha('ea', 1);
+
+    let faultHook: ((endpoint: string) => void) | null = null;
+    const requested: string[] = [];
+
+    const transport: GitHubTransport = {
+      async request<T>(endpoint: string): Promise<HttpResult<T>> {
+        requested.push(endpoint);
+        faultHook?.(endpoint);
+
+        const url = new URL(endpoint, 'https://api.github.com');
+        const repoMatch = url.pathname.match(/^\/repos\/ademkrks\/([^/]+)$/);
+        if (repoMatch?.[1]) {
+          return ok({
+            full_name: `ademkrks/${repoMatch[1]}`,
+            private: true,
+            default_branch: 'main'
+          }) as HttpResult<T>;
+        }
+
+        const brMatch = url.pathname.match(/^\/repos\/ademkrks\/([^/]+)\/branches$/);
+        if (brMatch?.[1]) {
+          const repoName = brMatch[1];
+          const entries =
+            repoName === 'ciphergroup'
+              ? Array.from(cipherBranches.entries())
+                  .sort(([a], [b]) => a.localeCompare(b))
+                  .map(([name, commits]) => ({ name, commit: { sha: commits[0]!.sha } }))
+              : repoName === 'FIP'
+                ? [{ name: 'main', commit: { sha: fipSha } }]
+                : [{ name: 'main', commit: { sha: milevoraSha } }];
+
+          const perPage = Number.parseInt(url.searchParams.get('per_page') ?? '100', 10);
+          const page = Number.parseInt(url.searchParams.get('page') ?? '1', 10);
+          const start = (page - 1) * perPage;
+          const slice = entries.slice(start, start + perPage);
+          const hasMore = start + perPage < entries.length;
+          const nextUrl = new URL(url.toString());
+          nextUrl.searchParams.set('page', String(page + 1));
+          return ok(slice, {
+            linkHeader: hasMore ? `<${nextUrl.toString()}>; rel="next"` : undefined
+          }) as HttpResult<T>;
+        }
+
+        const cMatch = url.pathname.match(/^\/repos\/ademkrks\/([^/]+)\/commits$/);
+        if (cMatch?.[1]) {
+          const repoName = cMatch[1];
+          const shaParam = url.searchParams.get('sha') ?? 'main';
+          const sinceParam = url.searchParams.get('since');
+
+          let commits: MockCommit[];
+          if (repoName === 'FIP') {
+            commits = [{ sha: fipSha, date: '2026-12-20T10:00:00Z', message: 'fip' }];
+          } else if (repoName === 'Milevora') {
+            commits = [{ sha: milevoraSha, date: '2026-12-20T10:00:00Z', message: 'milevora' }];
+          } else {
+            commits =
+              cipherBranches.get(shaParam) ??
+              Array.from(cipherBranches.values()).find((arr) =>
+                arr.some((c) => c.sha.toLowerCase() === shaParam.toLowerCase())
+              ) ??
+              [];
+          }
+
+          const filtered = sinceParam
+            ? commits.filter((c) => Date.parse(c.date) >= Date.parse(sinceParam))
+            : commits;
+
+          return ok(
+            filtered.map((c) => ({
+              sha: c.sha,
+              commit: { message: c.message, author: { date: c.date } },
+              author: { login: 'ademkrks' }
+            }))
+          ) as HttpResult<T>;
+        }
+
+        throw new GitHubApiError(`Unhandled: ${endpoint}`, 404);
+      }
+    };
+
+    // Run 1: Fetches /branches pages 1-2 (6 branches), scans 4 branches, persists nextBranchListPage=3 + witness hash
+    const r1 = await fetchAuthorizedPrivateActivity({
+      username: 'ademkrks',
+      privateTransport: transport,
+      branchPerPage: 3,
+      maxBranchListPagesPerRun: 2,
+      maxBranchesPerRepo: 4,
+      nowIso: '2026-12-30T10:00:00.000Z'
+    });
+    expect(r1.privateActivity.status).toBe('partial');
+    expect(r1.nextDiscovery.ciphergroup.nextBranchListPage).toBe(3);
+    expect(r1.nextDiscovery.ciphergroup.branchListBoundaryPageHash).toMatch(/^bpg_[0-9a-f]{16}$/);
+
+    // Run 2: Transient 500 error on /branches page 3 -> preserves prior commits & stays partial
+    faultHook = (ep) => {
+      if (ep.includes('/ciphergroup/branches') && ep.includes('&page=3')) {
+        throw new GitHubApiError('Transient 500 on branch page 3', 500);
+      }
+    };
+    const r2 = await fetchAuthorizedPrivateActivity({
+      username: 'ademkrks',
+      privateTransport: transport,
+      previousPrivateActivity: r1.privateActivity,
+      previousCheckpoints: r1.nextCheckpoints,
+      previousDiscovery: r1.nextDiscovery,
+      branchPerPage: 3,
+      maxBranchListPagesPerRun: 2,
+      maxBranchesPerRepo: 4,
+      nowIso: '2026-12-30T10:15:00.000Z'
+    });
+    expect(r2.privateActivity.status).toBe('partial');
+    expect(r2.nextDiscovery.ciphergroup.nextBranchListPage).toBe(3);
+
+    // Run 3: Rate limit on /branches page 3 -> preserves commits & discovery cursor, marks truncatedByRateLimit
+    faultHook = (ep) => {
+      if (ep.includes('/ciphergroup/branches') && ep.includes('&page=3')) {
+        throw new GitHubApiError('Rate limit exceeded', 403, true);
+      }
+    };
+    const r3 = await fetchAuthorizedPrivateActivity({
+      username: 'ademkrks',
+      privateTransport: transport,
+      previousPrivateActivity: r2.privateActivity,
+      previousCheckpoints: r2.nextCheckpoints,
+      previousDiscovery: r2.nextDiscovery,
+      branchPerPage: 3,
+      maxBranchListPagesPerRun: 2,
+      maxBranchesPerRepo: 4,
+      nowIso: '2026-12-30T10:30:00.000Z'
+    });
+    expect(r3.privateActivity.coverage.truncatedByRateLimit).toBe(true);
+    expect(r3.privateActivity.status).toBe('partial');
+    expect(r3.nextDiscovery.ciphergroup.nextBranchListPage).toBe(3);
+
+    // Run 4: Branch-list pagination DRIFT (new branch inserted alphabetically before page 2 shifts witness page 2!)
+    faultHook = null;
+    const driftSha = mkSha('df', 1);
+    cipherBranches.set('aaa-inserted-mid-sweep', [
+      { sha: driftSha, date: '2026-12-25T10:00:00Z', message: 'inserted branch' }
+    ]);
+    const r4 = await fetchAuthorizedPrivateActivity({
+      username: 'ademkrks',
+      privateTransport: transport,
+      previousPrivateActivity: r3.privateActivity,
+      previousCheckpoints: r3.nextCheckpoints,
+      previousDiscovery: r3.nextDiscovery,
+      branchPerPage: 3,
+      maxBranchListPagesPerRun: 2,
+      maxBranchesPerRepo: 4,
+      nowIso: '2026-12-30T10:45:00.000Z'
+    });
+    // Drift MUST be caught on witness page 2 -> resets nextBranchListPage to 1 and refuses to claim complete!
+    expect(r4.privateActivity.status).toBe('partial');
+    expect(r4.nextDiscovery.ciphergroup.nextBranchListPage).toBe(1);
+
+    // Runs 5..N: Resume cleanly across all 4 branch pages (10 branches) until status === 'ok'
+    let act = r4.privateActivity;
+    let ckpt = r4.nextCheckpoints;
+    let disc = r4.nextDiscovery;
+    let step = 0;
+    while (step < 8 && act.status !== 'ok') {
+      step += 1;
+      const res = await fetchAuthorizedPrivateActivity({
+        username: 'ademkrks',
+        privateTransport: transport,
+        previousPrivateActivity: act,
+        previousCheckpoints: ckpt,
+        previousDiscovery: disc,
+        branchPerPage: 3,
+        maxBranchListPagesPerRun: 2,
+        maxBranchesPerRepo: 4,
+        nowIso: `2026-12-30T11:${String(step * 5).padStart(2, '0')}:00.000Z`
+      });
+      act = res.privateActivity;
+      ckpt = res.nextCheckpoints;
+      disc = res.nextDiscovery;
+      // Validate privacy on every single persisted state
+      expect(() =>
+        validatePublicSyncState({
+          ...createEmptySyncState(),
+          privateCheckpoints: ckpt,
+          privateDiscovery: disc
+        })
+      ).not.toThrow();
+    }
+
+    const cipherDone = act.projects.find((p) => p.projectSlug === 'ciphergroup')!;
+    expect(act.status).toBe('ok');
+    expect(cipherDone.branchesListComplete).toBe(true);
+    expect(cipherDone.backfillComplete).toBe(true);
+    expect(cipherDone.commitCount).toBe(10); // All 9 initial + 1 inserted branch commit recovered!
+    expect(cipherDone.branchCoverage).toHaveLength(10);
+
+    // Now test:
+    // 1. Branch DELETION ('topic/part-09') -> prunes checkpoint while preserving verified historical commit!
+    // 2. Branch RENAME ('topic/part-08' -> 'topic/part-08-renamed' with same commit) -> zero duplicates!
+    // 3. Branch FORCE-PUSH ('main' rewritten with a new tip + an OLDER rewritten commit predating `since`!)
+    const part8Commits = cipherBranches.get('topic/part-08')!;
+    cipherBranches.delete('topic/part-09');
+    cipherBranches.delete('topic/part-08');
+    cipherBranches.set('topic/part-08-renamed', part8Commits);
+
+    const forceTipSha = mkSha('f9', 2);
+    const forceOlderRewrittenSha = mkSha('f9', 1);
+    cipherBranches.set('main', [
+      { sha: forceTipSha, date: '2026-12-29T10:00:00Z', message: 'rebased head' },
+      { sha: forceOlderRewrittenSha, date: '2026-10-01T10:00:00Z', message: 'older rebased commit' }
+    ]);
+
+    // Run bounded passes until the post-mutation discovery sweep completes cleanly
+    step = 0;
+    do {
+      step += 1;
+      const res = await fetchAuthorizedPrivateActivity({
+        username: 'ademkrks',
+        privateTransport: transport,
+        previousPrivateActivity: act,
+        previousCheckpoints: ckpt,
+        previousDiscovery: disc,
+        branchPerPage: 3,
+        maxBranchListPagesPerRun: 2,
+        maxBranchesPerRepo: 4,
+        nowIso: `2026-12-30T12:${String(step * 5).padStart(2, '0')}:00.000Z`
+      });
+      act = res.privateActivity;
+      ckpt = res.nextCheckpoints;
+      disc = res.nextDiscovery;
+    } while (step < 6 && act.status !== 'ok');
+
+    const cipherAfterMutations = act.projects.find((p) => p.projectSlug === 'ciphergroup')!;
+    expect(act.status).toBe('ok');
+    expect(cipherAfterMutations.branchesListComplete).toBe(true);
+    expect(cipherAfterMutations.backfillComplete).toBe(true);
+    // Deleted branch checkpoint pruned: 10 - 1 deleted = 9 active branch checkpoints!
+    expect(cipherAfterMutations.branchCoverage).toHaveLength(9);
+    // Verified history preserved (10 original, including deleted branch commit & deduplicated rename)
+    // + 2 force-pushed commits (including older rewritten commit predating `since`!) = 12 unique commits!
+    expect(cipherAfterMutations.commitCount).toBe(12);
+    expect(
+      act.commits.some(
+        (c) => c.id === computeOpaquePrivateCommitId('ciphergroup', forceOlderRewrittenSha)
+      )
+    ).toBe(true);
+    expect(
+      act.commits.some((c) => c.id === computeOpaquePrivateCommitId('ciphergroup', mkSha('b9', 9)))
+    ).toBe(true);
+    // Zero raw branch names or 40-char SHAs in any persisted structure!
+    const finalSerialized = JSON.stringify({ act, ckpt, disc });
+    expect(finalSerialized).not.toContain('topic/part-');
+    expect(finalSerialized).not.toContain('aaa-inserted-mid-sweep');
+    expect(finalSerialized).not.toMatch(/[0-9a-f]{40}/i);
+  });
 });

@@ -20,9 +20,14 @@ import {
 } from './private-policy.ts';
 import {
   PrivateSyncCheckpointsSchema,
+  PrivateSyncDiscoverySchema,
+  createEmptyPrivateProjectDiscoveryState,
   createEmptyPrivateSyncCheckpoints,
+  createEmptyPrivateSyncDiscovery,
   type PrivateBranchCheckpoint,
-  type PrivateSyncCheckpoints
+  type PrivateProjectDiscoveryState,
+  type PrivateSyncCheckpoints,
+  type PrivateSyncDiscovery
 } from './privacy-guard.ts';
 import {
   PrivateActivitySnapshotSchema,
@@ -90,11 +95,18 @@ export interface FetchPrivateSyncOptions {
    * (never copied into public build artifacts).
    */
   previousCheckpoints?: PrivateSyncCheckpoints;
+  /**
+   * Internal opaque resumable branch-discovery cursors persisted in sync-state.json
+   * (never copied into public build artifacts).
+   */
+  previousDiscovery?: PrivateSyncDiscovery;
   policy?: PrivatePublicationPolicy;
   nowIso?: string;
   perPage?: number;
+  branchPerPage?: number;
   maxPagesPerBranch?: number;
   maxBranchesPerRepo?: number;
+  maxBranchListPagesPerRun?: number;
   incrementalOverlapMs?: number;
   /**
    * Optional explicit target repo override used in security tests to verify
@@ -106,6 +118,7 @@ export interface FetchPrivateSyncOptions {
 export interface FetchPrivateSyncOutput {
   privateActivity: PrivateActivitySnapshot;
   nextCheckpoints: PrivateSyncCheckpoints;
+  nextDiscovery: PrivateSyncDiscovery;
   rejectedUnauthorizedRepos: string[];
   rejectedPaginationLinksCount: number;
   hadTransientError: boolean;
@@ -276,6 +289,22 @@ function computeBoundaryPageHash(opaqueCommitIds: readonly string[]): string {
   return `pgh_${digest}`;
 }
 
+function computeBranchPageHash(opaqueBranchIds: readonly string[]): string {
+  const digest = createHash('sha256')
+    .update(`ademkrks:branch-page:v1:${opaqueBranchIds.join(',')}`, 'utf-8')
+    .digest('hex')
+    .slice(0, 16);
+  return `bpg_${digest}`;
+}
+
+function computeBranchSetHash(sortedOpaqueBranchIds: readonly string[]): string {
+  const digest = createHash('sha256')
+    .update(`ademkrks:branch-set:v1:${sortedOpaqueBranchIds.join(',')}`, 'utf-8')
+    .digest('hex')
+    .slice(0, 16);
+  return `bset_${digest}`;
+}
+
 function emptyBranchCheckpoint(branchId: string): PrivateBranchCheckpoint {
   return {
     branchId,
@@ -293,6 +322,7 @@ function emptyBranchCheckpoint(branchId: string): PrivateBranchCheckpoint {
     recoveryAnchorTipId: null,
     recoveryBoundaryPageHash: null,
     recoveryBoundaryTailId: null,
+    lastObservedTipId: null,
     recoveryBoundaryVerified: true
   };
 }
@@ -324,6 +354,26 @@ function cloneCheckpointsForAllowedProjects(
   return PrivateSyncCheckpointsSchema.parse(base);
 }
 
+function cloneDiscoveryForAllowedProjects(
+  previousDiscovery: PrivateSyncDiscovery | undefined,
+  policy: PrivatePublicationPolicy
+): PrivateSyncDiscovery {
+  const base = createEmptyPrivateSyncDiscovery();
+  const enabled = new Set(policy.authorizedProjects);
+  if (!previousDiscovery) return base;
+  for (const slug of ['fip', 'ciphergroup', 'milevora'] as const) {
+    if (enabled.has(slug) && previousDiscovery[slug]) {
+      base[slug] = {
+        ...createEmptyPrivateProjectDiscoveryState(),
+        ...previousDiscovery[slug],
+        sweepObservedBranchIds: [...(previousDiscovery[slug].sweepObservedBranchIds ?? [])],
+        cycleScannedBranchIds: [...(previousDiscovery[slug].cycleScannedBranchIds ?? [])]
+      };
+    }
+  }
+  return PrivateSyncDiscoverySchema.parse(base);
+}
+
 function buildPrivateActivityOutput(params: {
   status: PrivateSyncStatus;
   lastSuccessfulSyncAt: string | null;
@@ -337,6 +387,7 @@ function buildPrivateActivityOutput(params: {
   nowIso: string;
   maxPagesPerBranch: number;
   maxBranchesPerRepo: number;
+  maxBranchListPagesPerRun: number;
   extraLimitations?: readonly string[];
 }): PrivateActivitySnapshot {
   const dedupedCommits = deduplicatePrivateCommits(params.commits);
@@ -384,7 +435,7 @@ function buildPrivateActivityOutput(params: {
     `Authorized strictly for ${params.enabledSpecs.map((s) => s.displayName).join(', ') || 'none'} using an isolated read-only credential.`,
     'Collects only commits with verified GitHub user attribution (@ademkrks); unidentified commits are never attributed to the owner.',
     'Publishes strictly allowlisted metadata (approved display name, timestamps, short SHAs, counts, and explicitly approved headlines). Unapproved headlines remain withheld.',
-    `Bounded per-run limits: up to ${params.maxBranchesPerRepo} branches per authorized project and up to ${params.maxPagesPerBranch} commit pages per branch per pass; each branch tracks independent opaque backfill coverage without exposing branch names.`
+    `Bounded per-run limits: up to ${params.maxBranchListPagesPerRun} branch-list pages, up to ${params.maxBranchesPerRepo} active branch scans per project, and up to ${params.maxPagesPerBranch} commit pages per branch per pass; discovery and backfill resume across runs using strictly opaque identifiers without exposing branch names.`
   ];
   if (incompleteBackfillProjects.length > 0) {
     limitations.push(
@@ -441,16 +492,20 @@ export async function fetchAuthorizedPrivateActivity(
     privateTransport,
     previousPrivateActivity,
     previousCheckpoints,
+    previousDiscovery,
     policy = DEFAULT_PRIVATE_PUBLICATION_POLICY,
     nowIso = new Date().toISOString(),
     perPage: rawPerPage = 100,
+    branchPerPage: rawBranchPerPage = 100,
     maxPagesPerBranch = 5,
     maxBranchesPerRepo = 8,
+    maxBranchListPagesPerRun = 5,
     incrementalOverlapMs = 24 * 60 * 60 * 1000,
     requestedRepoFullNames
   } = options;
 
   const perPage = Math.max(1, Math.min(100, Math.floor(rawPerPage)));
+  const branchPerPage = Math.max(1, Math.min(100, Math.floor(rawBranchPerPage)));
   const safeSinceIso = (iso: string): string =>
     new Date(Date.parse(iso) - Math.max(0, incrementalOverlapMs)).toISOString();
 
@@ -480,6 +535,7 @@ export async function fetchAuthorizedPrivateActivity(
     (previousPrivateActivity?.projects ?? []).map((p) => [p.projectSlug, p])
   );
   const nextCheckpoints = cloneCheckpointsForAllowedProjects(previousCheckpoints, policy);
+  const nextDiscovery = cloneDiscoveryForAllowedProjects(previousDiscovery, policy);
 
   if (targetSpecs.length === 0) {
     return {
@@ -498,11 +554,13 @@ export async function fetchAuthorizedPrivateActivity(
         nowIso,
         maxPagesPerBranch,
         maxBranchesPerRepo,
+        maxBranchListPagesPerRun,
         extraLimitations: [
           'No private repositories are currently enabled in the publication allowlist.'
         ]
       }),
       nextCheckpoints: createEmptyPrivateSyncCheckpoints(),
+      nextDiscovery: createEmptyPrivateSyncDiscovery(),
       rejectedUnauthorizedRepos,
       rejectedPaginationLinksCount,
       hadTransientError: false
@@ -518,6 +576,7 @@ export async function fetchAuthorizedPrivateActivity(
       return {
         privateActivity: createEmptyPrivateActivity('unconfigured', nowIso),
         nextCheckpoints,
+        nextDiscovery,
         rejectedUnauthorizedRepos,
         rejectedPaginationLinksCount,
         hadTransientError: false
@@ -553,11 +612,13 @@ export async function fetchAuthorizedPrivateActivity(
         nowIso,
         maxPagesPerBranch,
         maxBranchesPerRepo,
+        maxBranchListPagesPerRun,
         extraLimitations: [
           'Private project synchronization is not yet enabled; policy revocations were applied and previously verified metadata was preserved.'
         ]
       }),
       nextCheckpoints,
+      nextDiscovery,
       rejectedUnauthorizedRepos,
       rejectedPaginationLinksCount,
       hadTransientError: false
@@ -675,20 +736,123 @@ export async function fetchAuthorizedPrivateActivity(
       continue;
     }
 
-    // Step 2: List branches in memory only (branch names and raw tip SHAs are NEVER persisted or published)
-    const branchNames = new Set<string>([defaultBranch]);
-    const branchTipShaByName = new Map<string, string>();
-    let branchesListComplete = false;
+    // Step 2: Resumable, bounded multi-page branch discovery in memory only
+    // (raw branch names and 40-char tip SHAs are NEVER persisted or published)
+    interface DiscoveredBranch {
+      name: string;
+      branchId: string;
+      tipSha: string | null;
+      tipId: string | null;
+    }
+
+    const prevDiscovery: PrivateProjectDiscoveryState =
+      nextDiscovery[spec.projectSlug] ?? createEmptyPrivateProjectDiscoveryState();
+    const defaultBranchId = computeOpaqueBranchId(spec.projectSlug, defaultBranch);
+
+    const discoveredById = new Map<string, DiscoveredBranch>();
+    const resumingBranchList =
+      prevDiscovery.nextBranchListPage !== null && prevDiscovery.nextBranchListPage > 1;
+    const sweepObserved = new Set<string>(
+      resumingBranchList ? prevDiscovery.sweepObservedBranchIds : []
+    );
+    const cycleScannedSet = new Set<string>(prevDiscovery.cycleScannedBranchIds);
+
+    let branchListSweepFinished = false;
+    let branchListDrifted = false;
+    let branchListHadError = false;
+    let branchListBoundaryVerified = resumingBranchList
+      ? prevDiscovery.branchListBoundaryVerified
+      : true;
+    let nextBranchListPageCursor: number | null = prevDiscovery.nextBranchListPage;
+    let lastBranchPageHash: string | null = prevDiscovery.branchListBoundaryPageHash;
+    let lastBranchPageTailId: string | null = prevDiscovery.branchListBoundaryTailId;
+    let completedBranchSetHash: string | null = prevDiscovery.lastCompletedBranchSetHash;
 
     if (!truncatedByRateLimit) {
-      try {
-        const branchRes = await requestValidatedPrivate<unknown>(
-          `/repos/${spec.owner}/${spec.repo}/branches?per_page=100`,
-          spec,
-          'branches'
-        );
-        const parsedBranches = z.array(PrivateApiBranchSchema).safeParse(branchRes.data);
-        if (parsedBranches.success) {
+      const startBranchPage = prevDiscovery.nextBranchListPage ?? 1;
+      const useBranchWitnessOverlap =
+        resumingBranchList &&
+        prevDiscovery.branchListBoundaryPageHash !== null &&
+        maxBranchListPagesPerRun >= 2;
+      const effectiveBranchStartPage = useBranchWitnessOverlap
+        ? startBranchPage - 1
+        : startBranchPage;
+      const canVerifyBranchBoundaryThisRun = !resumingBranchList || useBranchWitnessOverlap;
+
+      let currentBranchPage = effectiveBranchStartPage;
+      let nextBranchEndpoint: string | null =
+        effectiveBranchStartPage > 1
+          ? `/repos/${spec.owner}/${spec.repo}/branches?per_page=${branchPerPage}&page=${effectiveBranchStartPage}`
+          : `/repos/${spec.owner}/${spec.repo}/branches?per_page=${branchPerPage}`;
+      let branchPagesCompleted = 0;
+
+      while (nextBranchEndpoint && branchPagesCompleted < maxBranchListPagesPerRun) {
+        try {
+          const branchRes = await requestValidatedPrivate<unknown>(
+            nextBranchEndpoint,
+            spec,
+            'branches'
+          );
+          if (
+            typeof branchRes.rateLimitRemaining === 'number' &&
+            branchRes.rateLimitRemaining <= 2
+          ) {
+            truncatedByRateLimit = true;
+          }
+
+          const parsedBranches = z.array(PrivateApiBranchSchema).safeParse(branchRes.data);
+          if (!parsedBranches.success) {
+            hadTransientError = true;
+            branchListHadError = true;
+            nextBranchListPageCursor = currentBranchPage;
+            break;
+          }
+
+          branchPagesCompleted += 1;
+          const pageBranchIds: string[] = [];
+
+          for (const b of parsedBranches.data) {
+            const bId = computeOpaqueBranchId(spec.projectSlug, b.name);
+            const tipSha = b.commit?.sha ? b.commit.sha.toLowerCase() : null;
+            const tipId = tipSha ? computeOpaquePrivateCommitId(spec.projectSlug, tipSha) : null;
+            pageBranchIds.push(bId);
+            sweepObserved.add(bId);
+            discoveredById.set(bId, { name: b.name, branchId: bId, tipSha, tipId });
+          }
+
+          const currentPageHash =
+            pageBranchIds.length > 0 ? computeBranchPageHash(pageBranchIds) : null;
+          const currentPageTail =
+            pageBranchIds.length > 0 ? (pageBranchIds[pageBranchIds.length - 1] ?? null) : null;
+
+          // Verify branch-list pagination stability when resuming from page > 1
+          if (branchPagesCompleted === 1 && resumingBranchList) {
+            if (useBranchWitnessOverlap) {
+              if (currentPageHash !== prevDiscovery.branchListBoundaryPageHash) {
+                branchListDrifted = true;
+              }
+            } else if (
+              prevDiscovery.branchListBoundaryTailId &&
+              pageBranchIds.includes(prevDiscovery.branchListBoundaryTailId)
+            ) {
+              branchListDrifted = true;
+            }
+          }
+
+          if (branchListDrifted) {
+            // Branch list shifted mid-sweep (branch created/deleted/renamed):
+            // keep branches seen on this page, restart branch listing cleanly at page 1 next run
+            nextBranchListPageCursor = 1;
+            lastBranchPageHash = null;
+            lastBranchPageTailId = null;
+            branchListBoundaryVerified = true;
+            break;
+          }
+
+          lastBranchPageHash = currentPageHash;
+          lastBranchPageTailId = currentPageTail;
+          branchListBoundaryVerified = branchListBoundaryVerified && canVerifyBranchBoundaryThisRun;
+
           const nextBranchLink = extractAuthorizedPrivateNextPage(
             branchRes.linkHeader,
             spec,
@@ -696,39 +860,89 @@ export async function fetchAuthorizedPrivateActivity(
           );
           if (nextBranchLink.status === 'invalid') {
             rejectedPaginationLinksCount += 1;
-            branchesListComplete = false;
             hadTransientError = true;
-          } else {
-            for (const b of parsedBranches.data.slice(0, maxBranchesPerRepo)) {
-              branchNames.add(b.name);
-              if (b.commit?.sha) {
-                branchTipShaByName.set(b.name, b.commit.sha.toLowerCase());
-              }
-            }
-            const exceededBranchCap =
-              parsedBranches.data.length > maxBranchesPerRepo || nextBranchLink.status === 'valid';
-            branchesListComplete = !exceededBranchCap;
+            branchListHadError = true;
+            nextBranchListPageCursor = currentBranchPage + 1;
+            break;
           }
-        } else {
+
+          if (nextBranchLink.status === 'none') {
+            if (branchListBoundaryVerified) {
+              branchListSweepFinished = true;
+              nextBranchListPageCursor = null;
+              lastBranchPageHash = null;
+              lastBranchPageTailId = null;
+              completedBranchSetHash = computeBranchSetHash(Array.from(sweepObserved).sort());
+            } else {
+              // Single-page branch budget without witness overlap cannot guarantee drift-free pagination;
+              // keep partial status and restart cleanly on next run
+              nextBranchListPageCursor = 1;
+              lastBranchPageHash = null;
+              lastBranchPageTailId = null;
+              branchListBoundaryVerified = true;
+            }
+            nextBranchEndpoint = null;
+            break;
+          }
+
+          const parsedNextBranchUrl = new URL(nextBranchLink.endpoint, 'https://api.github.com');
+          const explicitBranchPage = Number.parseInt(
+            parsedNextBranchUrl.searchParams.get('page') ?? '',
+            10
+          );
+          const resolvedNextBranchPage =
+            Number.isFinite(explicitBranchPage) && explicitBranchPage > currentBranchPage
+              ? explicitBranchPage
+              : currentBranchPage + 1;
+
+          nextBranchListPageCursor = resolvedNextBranchPage;
+
+          if (truncatedByRateLimit) {
+            break;
+          }
+
+          currentBranchPage = resolvedNextBranchPage;
+          nextBranchEndpoint = nextBranchLink.endpoint;
+        } catch (err: unknown) {
+          if (err instanceof GitHubApiError && err.isRateLimited) {
+            truncatedByRateLimit = true;
+          }
           hadTransientError = true;
-          branchesListComplete = false;
+          branchListHadError = true;
+          nextBranchListPageCursor = currentBranchPage;
+          break;
         }
-        if (typeof branchRes.rateLimitRemaining === 'number' && branchRes.rateLimitRemaining <= 2) {
-          truncatedByRateLimit = true;
-        }
-      } catch (err: unknown) {
-        if (err instanceof GitHubApiError && err.isRateLimited) {
-          truncatedByRateLimit = true;
-        }
-        hadTransientError = true;
-        branchesListComplete = false;
       }
     }
 
+    // Always ensure default branch is available in-memory if branch listing failed on page 1
+    if (discoveredById.size === 0) {
+      discoveredById.set(defaultBranchId, {
+        name: defaultBranch,
+        branchId: defaultBranchId,
+        tipSha: null,
+        tipId: null
+      });
+    }
+
     // Step 3: Independent, resumable per-branch reconciliation using opaque IDs (`br_<16hex>`)
-    // with immutable tip anchoring + witness-overlap boundary continuity verification
+    // with starvation-free bounded scheduling, branch deletion/rename reconciliation,
+    // immutable tip anchoring, force-push detection, and witness-overlap boundary verification
     const nextCheckpointMap = new Map<string, PrivateBranchCheckpoint>(prevCheckpointMap);
-    let projectHadPartialOrError = !branchesListComplete;
+
+    // Reconcile branch deletions & renames ONLY after a full, drift-free `/branches` sweep completes!
+    // Existing verified commits in `allCommits` are NEVER deleted when a branch is deleted or renamed.
+    if (branchListSweepFinished && !branchListHadError && !branchListDrifted) {
+      for (const existingBranchId of Array.from(nextCheckpointMap.keys())) {
+        if (!sweepObserved.has(existingBranchId)) {
+          nextCheckpointMap.delete(existingBranchId);
+          cycleScannedSet.delete(existingBranchId);
+        }
+      }
+    }
+
+    let projectHadPartialOrError =
+      !branchListSweepFinished || branchListHadError || branchListDrifted;
     let allDiscoveredBranchesComplete = true;
 
     interface CommitPassOptions {
@@ -1011,13 +1225,76 @@ export async function fetchAuthorizedPrivateActivity(
       };
     };
 
-    for (const branch of Array.from(branchNames).slice(0, maxBranchesPerRepo)) {
-      const branchId = computeOpaqueBranchId(spec.projectSlug, branch);
-      const prev = prevCheckpointMap.get(branchId);
-      const branchTipSha = branchTipShaByName.get(branch) ?? null;
-      const currentTipId = branchTipSha
-        ? computeOpaquePrivateCommitId(spec.projectSlug, branchTipSha)
-        : null;
+    // Classify discovered branches into O(1) verified unchanged-tip fast-path vs active scan queue
+    // so branches beyond `maxBranchesPerRepo` are never starved across successive runs.
+    const activeBranchesQueue: Array<{ branch: DiscoveredBranch; priority: number }> = [];
+
+    for (const branchInfo of discoveredById.values()) {
+      const prev = nextCheckpointMap.get(branchInfo.branchId);
+      const isFullyReconciled =
+        prev !== undefined &&
+        prev.backfillComplete &&
+        !prev.lastIncrementalTruncated &&
+        !prev.needsHeadVerification &&
+        prev.recoveryNextPage === null &&
+        prev.recoveryBoundaryVerified;
+      const tipUnchanged =
+        branchInfo.tipId !== null &&
+        prev?.lastObservedTipId !== null &&
+        prev?.lastObservedTipId !== undefined &&
+        branchInfo.tipId === prev.lastObservedTipId;
+      const canFastPathUnchanged =
+        isFullyReconciled &&
+        tipUnchanged &&
+        (cycleScannedSet.has(branchInfo.branchId) ||
+          prevDiscovery.lastCompletedBranchSetHash !== null);
+
+      if (canFastPathUnchanged) {
+        cycleScannedSet.add(branchInfo.branchId);
+        continue;
+      }
+
+      // Priority:
+      // 0 = active in-progress commit recovery (finish started recovery first)
+      // 1 = unvisited/incomplete branch in current cycle (eliminates starvation of branches > maxBranchesPerRepo)
+      // 2 = default branch
+      // 3 = already-backfilled branch whose tip changed or lacks tip SHA
+      let priority = 3;
+      if (prev && prev.recoveryNextPage !== null) {
+        priority = 0;
+      } else if (!prev || !prev.backfillComplete || !cycleScannedSet.has(branchInfo.branchId)) {
+        priority = 1;
+      } else if (branchInfo.branchId === defaultBranchId) {
+        priority = 2;
+      }
+      activeBranchesQueue.push({ branch: branchInfo, priority });
+    }
+
+    activeBranchesQueue.sort(
+      (a, b) => a.priority - b.priority || a.branch.branchId.localeCompare(b.branch.branchId)
+    );
+
+    const branchesToScanThisRun = activeBranchesQueue
+      .slice(0, maxBranchesPerRepo)
+      .map((item) => item.branch);
+    const deferredBranches = activeBranchesQueue
+      .slice(maxBranchesPerRepo)
+      .map((item) => item.branch);
+
+    for (const deferred of deferredBranches) {
+      if (!nextCheckpointMap.has(deferred.branchId)) {
+        nextCheckpointMap.set(deferred.branchId, emptyBranchCheckpoint(deferred.branchId));
+      }
+      projectHadPartialOrError = true;
+      allDiscoveredBranchesComplete = false;
+    }
+
+    for (const branchInfo of branchesToScanThisRun) {
+      const branch = branchInfo.name;
+      const branchId = branchInfo.branchId;
+      const prev = nextCheckpointMap.get(branchId);
+      const branchTipSha = branchInfo.tipSha;
+      const currentTipId = branchInfo.tipId;
       // Pin in-memory API traversal to immutable branch tip SHA when available (never persisted!)
       const commitQueryRef = branchTipSha ?? branch;
 
@@ -1083,8 +1360,10 @@ export async function fetchAuthorizedPrivateActivity(
               oldestCommitAt: minIso(prev.oldestCommitAt, restartPass.oldestObserved),
               latestCommitAt: promotedLatest,
               reconciledHeadCommitId:
-                restartPass.firstCommitId ?? currentTipId ?? prev.reconciledHeadCommitId
+                restartPass.firstCommitId ?? currentTipId ?? prev.reconciledHeadCommitId,
+              lastObservedTipId: currentTipId
             });
+            cycleScannedSet.add(branchId);
           } else {
             projectHadPartialOrError = true;
             allDiscoveredBranchesComplete = false;
@@ -1211,8 +1490,10 @@ export async function fetchAuthorizedPrivateActivity(
                   backfillComplete: true,
                   oldestCommitAt: minIso(promotedOldest, headVerify.oldestObserved),
                   latestCommitAt: maxIso(promotedLatest, headVerify.newestObserved),
-                  reconciledHeadCommitId: headVerify.firstCommitId ?? promotedHeadId
+                  reconciledHeadCommitId: headVerify.firstCommitId ?? promotedHeadId,
+                  lastObservedTipId: currentTipId
                 });
+                cycleScannedSet.add(branchId);
               } else if (headVerify.pagesCompleted > 0 && headVerify.nextPage !== null) {
                 projectHadPartialOrError = true;
                 allDiscoveredBranchesComplete = false;
@@ -1291,11 +1572,12 @@ export async function fetchAuthorizedPrivateActivity(
             recoveryAnchorTipId: currentTipId ?? prev.recoveryAnchorTipId ?? nextCandidateHead,
             recoveryBoundaryPageHash: recPass.lastPageHash ?? prev.recoveryBoundaryPageHash,
             recoveryBoundaryTailId: recPass.lastPageTailId ?? prev.recoveryBoundaryTailId,
+            lastObservedTipId: prev.lastObservedTipId,
             recoveryBoundaryVerified: prev.recoveryBoundaryVerified && canVerifyBoundaryThisRun
           });
         }
       } else if (canRunIncrementalOrHeadVerify && prev && prev.latestCommitAt) {
-        // MODE 2: Incremental sync or post-recovery head verification
+        // MODE 2: Incremental sync or post-recovery head verification (with force-push rewrite detection)
         const sinceIso = safeSinceIso(prev.latestCommitAt);
         const incPass = await scanCommitPass(commitQueryRef, {
           since: sinceIso,
@@ -1305,18 +1587,93 @@ export async function fetchAuthorizedPrivateActivity(
           pageBudget: maxPagesPerBranch
         });
 
+        const forcePushDetected =
+          incPass.completedInterval &&
+          !incPass.reachedStopCommit &&
+          incPass.pagesCompleted > 0 &&
+          currentTipId !== null &&
+          prev.lastObservedTipId !== null &&
+          currentTipId !== prev.lastObservedTipId &&
+          prev.reconciledHeadCommitId !== null;
+
         if (incPass.hadError && incPass.pagesCompleted === 0) {
           projectHadPartialOrError = true;
           allDiscoveredBranchesComplete = false;
           nextCheckpointMap.set(branchId, { ...prev, backfillComplete: false });
+        } else if (forcePushDetected) {
+          // Force-push / history rewrite detected: branch tip changed and previously reconciled head
+          // is no longer reachable in the incremental overlap window! Run bounded full-history backfill
+          // pinned to the new tip SHA (or schedule clean full-history recovery on next run).
+          const remainingBudget = Math.max(0, maxPagesPerBranch - incPass.pagesCompleted);
+          if (remainingBudget > 0 && !truncatedByRateLimit) {
+            const rewritePass = await scanCommitPass(commitQueryRef, {
+              since: null,
+              until: null,
+              startPage: 1,
+              stopAtCommitId: null,
+              pageBudget: remainingBudget
+            });
+            if (rewritePass.completedInterval) {
+              nextCheckpointMap.set(branchId, {
+                ...emptyBranchCheckpoint(branchId),
+                backfillComplete: true,
+                oldestCommitAt: minIso(prev.oldestCommitAt, rewritePass.oldestObserved),
+                latestCommitAt: maxIso(prev.latestCommitAt, rewritePass.newestObserved),
+                reconciledHeadCommitId:
+                  rewritePass.firstCommitId ?? currentTipId ?? prev.reconciledHeadCommitId,
+                lastObservedTipId: currentTipId
+              });
+              cycleScannedSet.add(branchId);
+            } else {
+              projectHadPartialOrError = true;
+              allDiscoveredBranchesComplete = false;
+              nextCheckpointMap.set(branchId, {
+                ...emptyBranchCheckpoint(branchId),
+                backfillComplete: false,
+                oldestCommitAt: minIso(prev.oldestCommitAt, rewritePass.oldestObserved),
+                latestCommitAt: prev.latestCommitAt,
+                reconciledHeadCommitId: null,
+                needsHeadVerification: true,
+                recoveryLowerBoundAt: null,
+                recoveryUpperBoundAt: rewritePass.newestObserved ?? nowIso,
+                recoveryNextPage: rewritePass.nextPage ?? 2,
+                recoveryCandidateLatestAt: rewritePass.newestObserved,
+                recoveryCandidateHeadId: rewritePass.firstCommitId ?? currentTipId,
+                recoveryAnchorTipId: currentTipId ?? rewritePass.firstCommitId,
+                recoveryBoundaryPageHash: rewritePass.lastPageHash,
+                recoveryBoundaryTailId: rewritePass.lastPageTailId,
+                lastObservedTipId: prev.lastObservedTipId,
+                recoveryBoundaryVerified: true
+              });
+            }
+          } else {
+            projectHadPartialOrError = true;
+            allDiscoveredBranchesComplete = false;
+            nextCheckpointMap.set(branchId, {
+              ...emptyBranchCheckpoint(branchId),
+              backfillComplete: false,
+              oldestCommitAt: prev.oldestCommitAt,
+              latestCommitAt: prev.latestCommitAt,
+              reconciledHeadCommitId: null,
+              needsHeadVerification: true,
+              recoveryLowerBoundAt: null,
+              recoveryUpperBoundAt: null,
+              recoveryNextPage: 1,
+              recoveryAnchorTipId: currentTipId,
+              lastObservedTipId: prev.lastObservedTipId,
+              recoveryBoundaryVerified: true
+            });
+          }
         } else if (incPass.completedInterval) {
           nextCheckpointMap.set(branchId, {
             ...emptyBranchCheckpoint(branchId),
             backfillComplete: true,
             oldestCommitAt: minIso(prev.oldestCommitAt, incPass.oldestObserved),
             latestCommitAt: maxIso(prev.latestCommitAt, incPass.newestObserved),
-            reconciledHeadCommitId: incPass.firstCommitId ?? prev.reconciledHeadCommitId
+            reconciledHeadCommitId: incPass.firstCommitId ?? prev.reconciledHeadCommitId,
+            lastObservedTipId: currentTipId
           });
+          cycleScannedSet.add(branchId);
         } else {
           // Truncated incremental pass: NEVER advance latestCommitAt or reconciledHeadCommitId!
           // Anchor immutable tip ID + witness boundary hash + fixed window `(sinceIso, newestObserved]`!
@@ -1338,6 +1695,7 @@ export async function fetchAuthorizedPrivateActivity(
             recoveryAnchorTipId: currentTipId ?? incPass.firstCommitId,
             recoveryBoundaryPageHash: incPass.lastPageHash,
             recoveryBoundaryTailId: incPass.lastPageTailId,
+            lastObservedTipId: prev.lastObservedTipId,
             recoveryBoundaryVerified: true
           });
         }
@@ -1362,8 +1720,10 @@ export async function fetchAuthorizedPrivateActivity(
             oldestCommitAt: minIso(prev?.oldestCommitAt ?? null, initPass.oldestObserved),
             latestCommitAt: maxIso(prev?.latestCommitAt ?? null, initPass.newestObserved),
             reconciledHeadCommitId:
-              initPass.firstCommitId ?? currentTipId ?? prev?.reconciledHeadCommitId ?? null
+              initPass.firstCommitId ?? currentTipId ?? prev?.reconciledHeadCommitId ?? null,
+            lastObservedTipId: currentTipId
           });
+          cycleScannedSet.add(branchId);
         } else {
           // Initial backfill truncated by page cap: anchor full-history recovery (`recoveryLowerBoundAt: null`)
           // with immutable tip ID & boundary witness hash without advancing authoritative latestCommitAt!
@@ -1385,6 +1745,7 @@ export async function fetchAuthorizedPrivateActivity(
             recoveryAnchorTipId: currentTipId ?? initPass.firstCommitId,
             recoveryBoundaryPageHash: initPass.lastPageHash,
             recoveryBoundaryTailId: initPass.lastPageTailId,
+            lastObservedTipId: prev?.lastObservedTipId ?? null,
             recoveryBoundaryVerified: true
           });
         }
@@ -1397,10 +1758,7 @@ export async function fetchAuthorizedPrivateActivity(
     nextCheckpoints[spec.projectSlug] = sortedCheckpoints;
 
     const branchCoverage = sortedCheckpoints.map(checkpointToPublicCoverage);
-    const backfillComplete =
-      branchesListComplete &&
-      !projectHadPartialOrError &&
-      allDiscoveredBranchesComplete &&
+    const allCheckpointsComplete =
       sortedCheckpoints.length > 0 &&
       sortedCheckpoints.every(
         (b) =>
@@ -1410,6 +1768,48 @@ export async function fetchAuthorizedPrivateActivity(
           b.recoveryBoundaryVerified &&
           b.recoveryNextPage === null
       );
+
+    // branchesListComplete is true ONLY when the full `/branches` pagination sweep finished
+    // drift-free AND zero discovered branches were deferred/left unvisited in this cycle!
+    const branchesListComplete =
+      branchListSweepFinished &&
+      !branchListHadError &&
+      !branchListDrifted &&
+      deferredBranches.length === 0;
+
+    const backfillComplete =
+      branchesListComplete &&
+      !projectHadPartialOrError &&
+      allDiscoveredBranchesComplete &&
+      allCheckpointsComplete;
+
+    // Persist privacy-safe opaque discovery checkpoint for next run
+    if (backfillComplete) {
+      nextDiscovery[spec.projectSlug] = {
+        nextBranchListPage: null,
+        branchListBoundaryPageHash: null,
+        branchListBoundaryTailId: null,
+        branchListBoundaryVerified: true,
+        sweepObservedBranchIds: [],
+        cycleScannedBranchIds: [],
+        branchListCompleteForCycle: true,
+        lastCompletedBranchSetHash: completedBranchSetHash
+      };
+    } else {
+      nextDiscovery[spec.projectSlug] = {
+        nextBranchListPage: nextBranchListPageCursor,
+        branchListBoundaryPageHash: lastBranchPageHash,
+        branchListBoundaryTailId: lastBranchPageTailId,
+        branchListBoundaryVerified: branchListBoundaryVerified,
+        sweepObservedBranchIds:
+          nextBranchListPageCursor !== null && nextBranchListPageCursor > 1
+            ? Array.from(sweepObserved).sort()
+            : [],
+        cycleScannedBranchIds: Array.from(cycleScannedSet).sort(),
+        branchListCompleteForCycle: false,
+        lastCompletedBranchSetHash: prevDiscovery.lastCompletedBranchSetHash
+      };
+    }
 
     if (projectHadPartialOrError || !backfillComplete) {
       projectOutcomes.set(spec.projectSlug, {
@@ -1468,12 +1868,14 @@ export async function fetchAuthorizedPrivateActivity(
     nowIso,
     maxPagesPerBranch,
     maxBranchesPerRepo,
+    maxBranchListPagesPerRun,
     extraLimitations
   });
 
   return {
     privateActivity,
     nextCheckpoints: PrivateSyncCheckpointsSchema.parse(nextCheckpoints),
+    nextDiscovery: PrivateSyncDiscoverySchema.parse(nextDiscovery),
     rejectedUnauthorizedRepos,
     rejectedPaginationLinksCount,
     hadTransientError

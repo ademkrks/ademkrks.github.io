@@ -83,6 +83,8 @@ export interface RunDualPipelineOptions {
   maxPrCommitsToFetch?: number;
   maxPrivatePagesPerBranch?: number;
   maxPrivateBranchesPerRepo?: number;
+  maxPrivateBranchListPagesPerRun?: number;
+  privateBranchPerPage?: number;
 }
 
 export interface RunDualPipelineOutput {
@@ -123,10 +125,13 @@ export async function runDualGitHubSync(
     privateTransport: options.privateTransport,
     previousPrivateActivity: options.previousSnapshot.privateActivity,
     previousCheckpoints: options.previousState.privateCheckpoints,
+    previousDiscovery: options.previousState.privateDiscovery,
     policy: options.privatePolicy ?? DEFAULT_PRIVATE_PUBLICATION_POLICY,
     nowIso,
     maxPagesPerBranch: options.maxPrivatePagesPerBranch,
-    maxBranchesPerRepo: options.maxPrivateBranchesPerRepo
+    maxBranchesPerRepo: options.maxPrivateBranchesPerRepo,
+    maxBranchListPagesPerRun: options.maxPrivateBranchListPagesPerRun,
+    branchPerPage: options.privateBranchPerPage
   });
 
   // Preserve independent public and private histories intact (combined views deduplicate via commitFingerprint)
@@ -144,7 +149,8 @@ export async function runDualGitHubSync(
 
   const nextState = validatePublicSyncState({
     ...publicSync.nextState,
-    privateCheckpoints: privateSync.nextCheckpoints
+    privateCheckpoints: privateSync.nextCheckpoints,
+    privateDiscovery: privateSync.nextDiscovery
   });
 
   return {
@@ -203,7 +209,11 @@ async function main(): Promise<void> {
     const privateCheckpointsChanged =
       JSON.stringify(dual.nextState.privateCheckpoints) !==
       JSON.stringify(previousState.privateCheckpoints);
-    const shouldCommitSnapshot = result.shouldCommitSnapshot || privateCheckpointsChanged;
+    const privateDiscoveryChanged =
+      JSON.stringify(dual.nextState.privateDiscovery) !==
+      JSON.stringify(previousState.privateDiscovery);
+    const shouldCommitSnapshot =
+      result.shouldCommitSnapshot || privateCheckpointsChanged || privateDiscoveryChanged;
 
     if (result.ok && (result.changed || shouldCommitSnapshot || !existsSync(snapshotPath))) {
       mkdirSync(dirname(snapshotPath), { recursive: true });
