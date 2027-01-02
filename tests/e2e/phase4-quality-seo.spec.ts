@@ -16,6 +16,20 @@ test.describe('Phase 4 — SEO, Static Prerendering, Content Infrastructure & Qu
     expect(homeHtml).toContain('hreflang="x-default" href="https://ademkrks.dev/"');
     expect(homeHtml).toContain('property="og:image" content="https://ademkrks.dev/og-image.png"');
     expect(homeHtml).toContain('application/ld+json');
+    expect(homeHtml).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
+    expect(homeHtml).toContain(
+      '<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />'
+    );
+    expect(homeHtml).toContain(
+      '<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />'
+    );
+    expect(homeHtml).toContain(
+      '<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />'
+    );
+    expect(homeHtml).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />');
+    expect(homeHtml).toContain(
+      '<link rel="apple-touch-icon" sizes="192x192" href="/favicon-192x192.png" />'
+    );
 
     const fipTrHtml = await (await request.get('/tr/projects/fip/')).text();
     expect(fipTrHtml).toContain('Financial Intelligence Platform (FIP)');
@@ -34,11 +48,38 @@ test.describe('Phase 4 — SEO, Static Prerendering, Content Infrastructure & Qu
 
     const robotsRes = await request.get('/robots.txt');
     expect(robotsRes.status()).toBe(200);
-    expect(await robotsRes.text()).toContain('Sitemap: https://ademkrks.dev/sitemap.xml');
+    const robotsTxt = await robotsRes.text();
+    expect(robotsTxt).toContain('Allow: /');
+    expect(robotsTxt).not.toContain('Disallow: /favicon');
+    expect(robotsTxt).toContain('Sitemap: https://ademkrks.dev/sitemap.xml');
 
     const ogRes = await request.get('/og-image.png');
     expect(ogRes.status()).toBe(200);
     expect(ogRes.headers()['content-type']).toContain('image/png');
+
+    // Verify all favicon assets (PNG 48/96/192, multi-res ICO, SVG)
+    for (const size of [48, 96, 192]) {
+      const pngRes = await request.get(`/favicon-${size}x${size}.png`);
+      expect(pngRes.status()).toBe(200);
+      expect(pngRes.headers()['content-type']).toContain('image/png');
+      const pngBuf = await pngRes.body();
+      expect(pngBuf.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+      expect(pngBuf.readUInt32BE(16)).toBe(size);
+      expect(pngBuf.readUInt32BE(20)).toBe(size);
+    }
+
+    const icoRes = await request.get('/favicon.ico');
+    expect(icoRes.status()).toBe(200);
+    const icoBuf = await icoRes.body();
+    expect(icoBuf.readUInt16LE(0)).toBe(0);
+    expect(icoBuf.readUInt16LE(2)).toBe(1);
+    expect(icoBuf.readUInt16LE(4)).toBe(3);
+    const icoWidths = [icoBuf.readUInt8(6), icoBuf.readUInt8(22), icoBuf.readUInt8(38)];
+    expect(icoWidths).toEqual([16, 32, 48]);
+
+    const svgRes = await request.get('/favicon.svg');
+    expect(svgRes.status()).toBe(200);
+    expect(svgRes.headers()['content-type']).toContain('image/svg+xml');
 
     // Verify JSON-LD parses cleanly in browser with zero console/CSP errors
     const errors: string[] = [];
